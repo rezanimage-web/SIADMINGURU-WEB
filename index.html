@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generator Modul Ajar Animasi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --navy: #0B2A6F; --navy2: #08215A; --blue: #1D63EA; --blue-d: #164FC0; --soft: #E9F1FE;
+    --paper: #F3F7FD; --tracing: #EAF1FD; --ink: #0F1E4A; --muted: #5B6B8C; --line: #D5E1F3;
+    --key: #F5B921; --keysoft: #FFF4D6; --bad: #C0392B; --good: #1E8E5A; --r: 12px; --r2: 18px;
+    --font: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15.5px/1.55 var(--font); }
+  body.noscroll { overflow: hidden; }
+  [hidden] { display: none !important; }
+  .ic { width: 20px; height: 20px; flex: none; }
+
+  /* ---------- Tombol ---------- */
+  button, .btn { font: 600 .95rem var(--font); min-height: 46px; padding: 0 18px; border-radius: var(--r); cursor: pointer;
+    border: 1.5px solid var(--line); background: #fff; color: var(--blue-d); text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  button:hover, .btn:hover { background: var(--soft); }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; box-shadow: 0 6px 14px rgba(29,99,234,.28); }
+  button.primary:hover { background: var(--blue-d); }
+  button.block { width: 100%; font-size: 1.02rem; min-height: 52px; }
+  button.danger { border-color: var(--bad); color: var(--bad); }
+  button.danger:hover { background: #FBEAE7; }
+  button.danger.sure { background: var(--bad); color: #fff; }
+  button.small { min-height: 36px; padding: 0 12px; font-size: .88rem; border-radius: 10px; }
+  button:disabled { opacity: .55; cursor: progress; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--key); outline-offset: 2px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+  /* ---------- Kerangka aplikasi ---------- */
+  .app { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
+  .side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 22px 14px 0; overflow-y: auto; z-index: 40;
+    background: linear-gradient(180deg, #0C2D78 0%, var(--navy2) 100%); color: #fff; }
+  .brand { text-align: center; padding: 2px 8px 18px; border-bottom: 1px solid rgba(255,255,255,.2); margin-bottom: 14px; }
+  .brand svg { width: 66px; height: 66px; display: block; margin: 0 auto 8px; }
+  .brand b { display: block; font-weight: 800; font-size: 1.2rem; line-height: 1.15; }
+  .brand em { font-style: normal; color: var(--key); }
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .tab { width: 100%; justify-content: flex-start; gap: 12px; border: 0; background: transparent; color: #DCE6FF; padding: 0 14px; }
+  .tab:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .tab[aria-selected=true] { background: var(--blue); color: #fff; box-shadow: 0 6px 16px rgba(29,99,234,.45); }
+  .slogan { margin: auto -14px 0; padding: 40px 22px 30px; position: relative; font: italic 700 1.02rem/1.35 var(--font); color: #EAF0FF; }
+  .slogan span { display: block; transform: rotate(-9deg); transform-origin: left bottom; }
+  .slogan em { color: var(--key); font-style: italic; }
+
+  .main { min-width: 0; padding: 22px 28px 64px; }
+  .topbar { display: flex; align-items: center; gap: 14px; }
+  .ttl { flex: 1; min-width: 0; }
+  .ttl h1 { margin: 0; font: 800 clamp(1.3rem, 3.2vw, 2rem)/1.15 var(--font); letter-spacing: -.01em; }
+  .ttl p { margin: 2px 0 0; color: var(--muted); font-weight: 500; }
+  .iconbtn { width: 46px; padding: 0; border-radius: 50%; position: relative; }
+  .hamb { display: none; border-radius: var(--r); }
+  .badge { position: absolute; top: -3px; right: -3px; min-width: 20px; height: 20px; border-radius: 10px; background: #E5484D; color: #fff;
+    font: 700 .72rem/20px var(--font); text-align: center; padding: 0 5px; }
+  .vsep { width: 1px; height: 34px; background: var(--line); }
+  .avatar { width: 46px; padding: 0; border-radius: 50%; border: 0; color: #fff; font-weight: 800; background: linear-gradient(135deg, #6EA8FF, var(--blue)); }
+  .avatar:hover { background: linear-gradient(135deg, #5A98F5, var(--blue-d)); }
+  .scrim { position: fixed; inset: 0; background: rgba(8,20,60,.5); z-index: 30; }
+  .content { max-width: 1180px; margin: 20px auto 0; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+
+  .card, .view:not(#v-beranda):not(#v-buat) { background: #fff; border: 1px solid var(--line); border-radius: var(--r2); padding: 24px; box-shadow: 0 2px 10px rgba(15,30,74,.04); }
+  .view:not(#v-beranda):not(#v-buat) { max-width: 900px; }
+  .sc { background: #fff; border: 1px solid var(--line); border-radius: var(--r2); padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(15,30,74,.04); }
+
+  /* ---------- Beranda ---------- */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; margin-bottom: 20px; padding: 28px 32px; overflow: hidden;
+    background: linear-gradient(100deg, #DDEBFC 0%, #C6DDF8 100%); border-radius: var(--r2); }
+  .hero h2 { margin: 0 0 8px; font: 800 clamp(1.45rem, 3.4vw, 2.2rem)/1.12 var(--font); letter-spacing: -.015em; }
+  .hero p { margin: 0 0 6px; font-size: 1.04rem; color: #1F3B73; max-width: 36ch; }
+  .hero-art { width: min(340px, 36vw); height: auto; }
+  .blk { margin: 0 0 12px; font: 800 1.1rem var(--font); }
+  .quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .qc { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; text-align: left; padding: 18px; min-height: 0;
+    border-radius: var(--r2); background: #fff; border: 1px solid var(--line); color: var(--ink); box-shadow: 0 2px 10px rgba(15,30,74,.04); }
+  .qc:hover { background: #fff; border-color: var(--blue); box-shadow: 0 6px 18px rgba(29,99,234,.14); }
+  .qc .t { font-size: 1.04rem; font-weight: 800; }
+  .qc .d { color: var(--muted); font-size: .88rem; font-weight: 500; }
+  .qi { width: 44px; height: 44px; border-radius: 12px; background: var(--soft); color: var(--blue); display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; text-align: center; }
+  .stats div { background: var(--tracing); border-radius: 10px; padding: 8px 4px; font-size: .78rem; color: var(--muted); font-weight: 600; }
+  .stats b { display: block; font-size: 1.25rem; color: var(--ink); font-weight: 800; }
+
+  /* ---------- Donat progres ---------- */
+  .donut { width: 104px; height: 104px; flex: none; }
+  .donut .bg { fill: none; stroke: #E1E9F6; stroke-width: 12; }
+  .donut .fg { fill: none; stroke: var(--blue); stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset .5s ease; }
+  .donut text { font: 800 26px var(--font); fill: var(--ink); }
+  .prog { display: flex; align-items: center; gap: 16px; }
+  .prog small { color: var(--muted); display: block; font-weight: 500; }
+  .prog b { font-size: 1.08rem; font-weight: 800; line-height: 1.25; }
+  .sc h3 { margin: 0 0 12px; font: 800 1.05rem var(--font); display: flex; align-items: center; gap: 8px; }
+  .semangat { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--blue-d); font-style: italic; font-weight: 600; font-size: .9rem; }
+  .tips .th { display: flex; align-items: center; gap: 10px; background: var(--keysoft); border-radius: var(--r); padding: 12px 14px; font: 800 1.08rem var(--font); margin-bottom: 14px; }
+  .tips .th .ic { color: #D99A00; width: 24px; height: 24px; }
+  .tips ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .tips li { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; }
+  .ck { width: 24px; height: 24px; border-radius: 50%; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; flex: none; }
+  .ck .ic { width: 14px; height: 14px; stroke-width: 3; }
+
+  /* ---------- Wizard ---------- */
+  .cardhead { display: flex; gap: 14px; align-items: center; }
+  .chico { width: 52px; height: 52px; border-radius: 50%; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; flex: none; }
+  .cardhead h2 { margin: 0; font: 800 clamp(1.2rem, 2.6vw, 1.5rem)/1.2 var(--font); }
+  .cardhead p { margin: 2px 0 0; color: var(--muted); font-size: .94rem; }
+  .stepper { display: flex; margin: 22px 0 8px; padding: 0; list-style: none; }
+  .stp { flex: 1; position: relative; text-align: center; font-size: .84rem; font-weight: 600; color: var(--muted); }
+  .stp::before { content: ""; position: absolute; top: 15px; left: calc(-50% + 20px); right: calc(50% + 20px); height: 2px; background: var(--line); }
+  .stp:first-child::before { display: none; }
+  .stp.done::before, .stp.on::before { background: var(--blue); }
+  .stp .dot { width: 32px; min-height: 32px; height: 32px; padding: 0; border-radius: 50%; border: 0; background: #C9D6EC; color: #fff; font-weight: 800;
+    margin: 0 auto 6px; position: relative; z-index: 1; }
+  .stp .dot:hover { background: #C9D6EC; }
+  .stp.on .dot, .stp.done .dot { background: var(--blue); }
+  .stp.done .dot { cursor: pointer; }
+  .stp.on { color: var(--blue); }
+  .stp .lbl { display: block; padding: 0 4px; }
+  .stepnow { display: none; margin: 0 0 6px; text-align: center; font-weight: 700; color: var(--blue); font-size: .95rem; }
+  .wnav { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+  .ringkas { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px 14px; margin: 0; padding: 16px; background: var(--tracing); border-radius: var(--r); }
+  .ringkas dt { color: var(--muted); font-weight: 600; font-size: .88rem; }
+  .ringkas dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+  /* ---------- Formulir ---------- */
+  label { display: block; font-weight: 700; font-size: .9rem; margin: 16px 0 6px; }
+  .hint { color: var(--muted); font-size: .84rem; font-weight: 400; }
+  select, input[type=text], input[type=number], input[type=password], textarea {
+    width: 100%; min-height: 46px; padding: 9px 12px; font: inherit; color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: var(--r); }
+  select:focus, input:focus, textarea:focus { border-color: var(--blue); }
+  textarea { min-height: 96px; resize: vertical; }
+  input[type=color] { width: 64px; height: 46px; padding: 3px; border: 1.5px solid var(--line); border-radius: var(--r); background: #fff; }
+  .row { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+  .inline { display: flex; gap: 8px; align-items: stretch; }
+  .inline input { flex: 1; }
+  .checks { display: grid; gap: 4px 16px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); margin-top: 6px; }
+  .check { display: flex; gap: 8px; align-items: center; margin: 0; font-weight: 500; min-height: 36px; }
+  .check input { width: 18px; height: 18px; accent-color: var(--blue); }
+  .tracing { margin-top: 12px; padding: 12px 14px; background: var(--tracing); border: 1px dashed #B9CBE8; border-radius: var(--r); font-size: .9rem; }
+  .tracing b { display: block; font-size: .8rem; color: var(--muted); font-weight: 700; margin-top: 8px; }
+  .tracing b:first-child { margin-top: 0; }
+  .tracing p { margin: 2px 0 0; white-space: pre-line; }
+  .note { min-height: 1.4em; margin: 10px 0 0; font-size: .9rem; color: var(--good); font-weight: 500; }
+  .note.bad { color: var(--bad); }
+  .priv { margin: 0 0 12px; padding: 10px 12px; border-left: 4px solid var(--blue); background: var(--tracing); border-radius: 0 10px 10px 0; font-size: .88rem; }
+
+  .group { padding: 22px 0; border-top: 1px solid var(--line); }
+  .group:first-child, .priv + .group { border-top: 0; padding-top: 4px; }
+  .lead { margin: 0 0 10px; color: var(--muted); font-size: .92rem; }
+  h2.sec { font: 800 1.2rem/1.2 var(--font); letter-spacing: -.01em; margin: 0 0 4px; }
+
+  .warn { margin: 0 0 20px; padding: 14px 16px; border-left: 4px solid var(--key); background: var(--keysoft); border-radius: 0 var(--r) var(--r) 0; font-size: .92rem; }
+  .warn strong { display: block; margin-bottom: 6px; }
+  .warn ul { margin: 0; padding: 0; list-style: none; }
+  .warn li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 4px 0; }
+  .warn button { flex: none; }
+
+  .logoBox { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .logoPrev { width: 84px; height: 84px; border: 1.5px dashed #B9CBE8; background: #fff; border-radius: var(--r); display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: .8rem; text-align: center; overflow: hidden; }
+  .logoPrev img { max-width: 100%; max-height: 100%; }
+
+  .scrub { display: none; margin-top: 16px; }
+  .scrub.on { display: block; }
+  .track { position: relative; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .playhead { position: absolute; top: 0; bottom: 0; width: 28%; background: var(--key); animation: scan 1.4s ease-in-out infinite; }
+  @keyframes scan { 0% { left: -28%; } 100% { left: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .playhead { animation: none; left: 0; width: 100%; } .donut .fg { transition: none; } .side { transition: none !important; } }
+  .scrub p { margin: 8px 0 0; font-size: .9rem; color: var(--muted); }
+
+  .result { display: none; margin-top: 18px; padding: 16px; background: #fff; border: 1.5px solid var(--blue); border-radius: var(--r); }
+  .result.on { display: block; }
+  .result h3 { font: 800 1.1rem/1.25 var(--font); margin: 0 0 4px; }
+  .result .meta { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+  .links { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .result ul.w { margin: 10px 0 0; padding-left: 18px; color: #7A4B00; font-size: .9rem; }
+  .error { display: none; margin-top: 16px; padding: 12px 14px; border-left: 4px solid var(--bad); background: #FBEAE7; color: #5C1D13; border-radius: 0 var(--r) var(--r) 0; font-size: .92rem; }
+  .error.on { display: block; }
+
+  details { margin-top: 6px; }
+  summary { cursor: pointer; font-weight: 700; min-height: 40px; display: flex; align-items: center; }
+  .hist { margin: 4px 0 0; padding: 0; list-style: none; }
+  .hist li { padding: 10px 0; border-top: 1px solid var(--line); font-size: .9rem; }
+  .hist li:first-child { border-top: 0; }
+  .hist .t { font-weight: 700; display: block; overflow-wrap: anywhere; }
+  .hist a { color: var(--blue); margin-right: 14px; font-weight: 600; }
+  .empty { color: var(--muted); font-size: .9rem; padding-top: 4px; list-style: none; }
+
+  .items { margin: 10px 0 0; padding: 0; list-style: none; }
+  .items li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); }
+  .items .txt { min-width: 0; }
+  .items .t { font-weight: 700; display: block; overflow-wrap: anywhere; }
+  .items .s { color: var(--muted); font-size: .86rem; display: block; overflow-wrap: anywhere; }
+  .items .btns { display: flex; gap: 6px; flex: none; }
+  .formBox { margin-top: 14px; padding: 16px; background: var(--tracing); border: 1px dashed #B9CBE8; border-radius: var(--r); }
+  .formBox h3 { margin: 0 0 2px; font: 800 1rem var(--font); }
+  .formBox label:first-of-type { margin-top: 8px; }
+
+  .counts { display: grid; gap: 12px; grid-template-columns: repeat(2, 1fr); }
+  .counts .hint { display: block; margin-top: 2px; }
+  .draf { margin-top: 12px; padding: 12px; background: #fff; border: 1.5px solid var(--line); border-radius: var(--r); }
+  .draf .top { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-weight: 700; font-size: .9rem; }
+  .draf .top label { margin: 0; display: flex; gap: 8px; align-items: center; }
+  .draf textarea { margin-top: 6px; min-height: 80px; }
+  .draf .opsi { margin: 8px 0 0; padding: 8px 10px; background: var(--tracing); border-radius: 10px; font-size: .9rem; white-space: pre-line; }
+  .paket { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .paket:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+  .paket h4 { margin: 0 0 8px; font: 800 .98rem var(--font); }
+
+  .tblwrap { overflow-x: auto; margin-top: 10px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; }
+  .tbl { border-collapse: collapse; width: 100%; font-size: .88rem; }
+  .tbl th, .tbl td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+  .tbl th { background: var(--tracing); font-weight: 700; position: sticky; top: 0; }
+  .tbl td.n, .tbl th.n { text-align: right; }
+  .tbl td.nm { white-space: normal; min-width: 150px; }
+  .kartu { margin-top: 12px; padding: 14px 16px; background: #fff; border: 1.5px solid var(--line); border-radius: var(--r); }
+  .kartu h4 { margin: 0 0 2px; font: 800 1rem var(--font); }
+  .kartu .m { color: var(--muted); font-size: .88rem; margin: 0 0 8px; }
+  .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 4px 0 2px; }
+  .bar > i { display: block; height: 100%; background: var(--blue); }
+  .bins { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; align-items: end; }
+  .bins div { text-align: center; font-size: .78rem; color: var(--muted); }
+  .bins .col { height: 46px; display: flex; align-items: flex-end; }
+  .bins .col i { display: block; width: 100%; background: var(--key); min-height: 2px; border-radius: 3px 3px 0 0; }
+  .bins b { display: block; color: var(--ink); font-size: .85rem; }
+  .ring { margin: 12px 0 0; padding-left: 18px; font-size: .92rem; }
+  .ring li { margin-bottom: 6px; }
+  .gprev { display: block; max-width: 100%; max-height: 220px; margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+
+  .guide { counter-reset: g; list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+  .guide li { display: flex; gap: 14px; align-items: flex-start; }
+  .guide li::before { counter-increment: g; content: counter(g); width: 32px; height: 32px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; flex: none; }
+  .guide b { display: block; font-weight: 800; }
+  .guide span { color: var(--muted); font-size: .92rem; }
+
+  .modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(8,20,60,.62); overflow-y: auto; }
+  .modal .box { width: min(480px, 100%); background: #fff; border-radius: var(--r2); padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  .modal h2 { margin: 0 0 4px; font: 800 1.3rem var(--font); }
+  .modal p.lead { margin-bottom: 4px; }
+  .modal .steps { margin: 10px 0 0; padding-left: 20px; font-size: .88rem; color: var(--muted); }
+
+  /* ---------- Responsif ---------- */
+  @media (max-width: 1100px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+    .side { position: fixed; left: 0; top: 0; bottom: 0; width: min(290px, 84vw); height: auto; transform: translateX(-100%); visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s; box-shadow: 8px 0 30px rgba(0,0,0,.3); }
+    .side.open { transform: none; visibility: visible; transition: transform .25s ease; }
+    .hamb { display: inline-flex; }
+    .main { padding: 14px 14px 72px; }
+    .vsep { display: none; }
+  }
+  @media (max-width: 700px) {
+    .hero { grid-template-columns: minmax(0, 1fr); padding: 22px 20px; }
+    .hero-art { display: none; }
+    .card, .view:not(#v-beranda):not(#v-buat) { padding: 18px 16px; }
+  }
+  @media (max-width: 560px) {
+    .row, .counts { grid-template-columns: 1fr; }
+    .inline { flex-direction: column; }
+    .items li { flex-direction: column; align-items: stretch; }
+    .stp .lbl { display: none; }
+    .stepnow { display: block; }
+    .wnav button { flex: 1; }
+    .ringkas { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .ringkas dd { margin-bottom: 8px; }
+    .ttl p { display: none; }
+  }
+  @media (max-width: 380px) { .quick { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></symbol>
+  <symbol id="i-exam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 14l2 2 4-4"/></symbol>
+  <symbol id="i-docs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M11 20V4M17 20v-6M3 20h18"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0012 3z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h6v16H6a2 2 0 00-2 2V5z"/><path d="M20 5a2 2 0 00-2-2h-6v16h6a2 2 0 012 2V5z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 1112 0v5l2 2H4l2-2z"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-3 1-5 3-7l5-5c3-3 6-3 7-3 0 1 0 4-3 7l-5 5c-2 2-4 3-7 3z"/><circle cx="15" cy="9" r="1.5"/><path d="M5 19l-2 2M9 20l-1 3"/></symbol>
+</defs></svg>
+
+<div class="modal" id="modalSambung" role="dialog" aria-modal="true" aria-labelledby="smJudul" hidden>
+  <div class="box">
+    <h2 id="smJudul">Sambungkan ke Google</h2>
+    <p class="lead">Data dan pembuatan dokumen berjalan di Google Apps Script milikmu. Isi dua hal berikut sekali saja di perangkat ini.</p>
+    <label for="smUrl">Tautan Web App</label>
+    <input type="text" id="smUrl" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec">
+    <label for="smKey">Kunci akses</label>
+    <input type="password" id="smKey" autocomplete="off" placeholder="Tempel kunci akses">
+    <ol class="steps"><li>Tautan ada di Terapkan > Kelola deployment, berakhiran /exec.</li><li>Kunci akses diperlakukan seperti kata sandi.</li></ol>
+    <p class="note bad" id="smPesan" aria-live="polite"></p>
+    <div class="actions"><button type="button" class="primary" id="smSimpan">Sambungkan</button><button type="button" id="smBatal" hidden>Batal</button></div>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="side" id="side" aria-label="Menu utama">
+    <div class="brand">
+      <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 22C32 16 20 15 10 18v38c10-3 22-2 30 4 8-6 20-7 30-4V18c-10-3-22-2-30 4z" fill="#EAF2FF"/><path d="M40 22v38" stroke="#8FB4F5" stroke-width="2"/><path d="M26 30l16 9-16 9z" fill="#1D63EA"/><path d="M60 8l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#F5B921"/><path d="M16 8l1.2 3 3 1.2-3 1.2L16 16.4l-1.2-3-3-1.2 3-1.2z" fill="#F5B921"/></svg>
+      <b>Generator Modul Ajar <em>Animasi</em></b>
+    </div>
+    <nav class="nav" role="tablist" aria-orientation="vertical" aria-label="Halaman">
+      <button class="tab" role="tab" data-tab="beranda" aria-selected="true"><svg class="ic"><use href="#i-home"/></svg>Beranda</button>
+      <button class="tab" role="tab" data-tab="buat" aria-selected="false"><svg class="ic"><use href="#i-pencil"/></svg>Buat modul ajar</button>
+      <button class="tab" role="tab" data-tab="soal" aria-selected="false"><svg class="ic"><use href="#i-exam"/></svg>Soal</button>
+      <button class="tab" role="tab" data-tab="dokumen" aria-selected="false"><svg class="ic"><use href="#i-docs"/></svg>Dokumen</button>
+      <button class="tab" role="tab" data-tab="nilai" aria-selected="false"><svg class="ic"><use href="#i-chart"/></svg>Nilai</button>
+      <button class="tab" role="tab" data-tab="cptp" aria-selected="false"><svg class="ic"><use href="#i-target"/></svg>CP dan TP</button>
+      <button class="tab" role="tab" data-tab="bank" aria-selected="false"><svg class="ic"><use href="#i-bulb"/></svg>Bank ide</button>
+      <button class="tab" role="tab" data-tab="pengaturan" aria-selected="false"><svg class="ic"><use href="#i-gear"/></svg>Pengaturan</button>
+      <button class="tab" role="tab" data-tab="panduan" aria-selected="false"><svg class="ic"><use href="#i-book"/></svg>Panduan</button>
+    </nav>
+    <div class="slogan" aria-hidden="true"><span>Belajar Lebih Seru,<br>Mengajar Lebih <em>Mudah</em></span></div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main class="main">
+    <header class="topbar">
+      <button type="button" class="iconbtn hamb" id="hamb" aria-label="Buka menu" aria-controls="side" aria-expanded="false"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <div class="ttl"><h1 id="pgJudul">Generator Modul Ajar Animasi</h1><p id="pgSub">Rancang pembelajaran yang menarik dan terstruktur.</p></div>
+      <button type="button" class="iconbtn" id="bell" aria-label="Lihat hal yang perlu dilengkapi"><svg class="ic"><use href="#i-bell"/></svg><span class="badge" id="badge" hidden>0</span></button>
+      <span class="vsep" aria-hidden="true"></span>
+      <button type="button" class="avatar" id="avatar" aria-label="Buka pengaturan"><span id="avInisial">G</span></button>
+    </header>
+
+    <div class="content">
+
+  <!-- ================= BERANDA ================= -->
+  <section class="view" id="v-beranda" role="tabpanel">
+    <div class="hero">
+      <div>
+        <h2>Selamat Datang di Generator Modul Ajar Animasi!</h2>
+        <p>Susun modul ajar, soal, LKPD, dan laporan nilai dengan mudah, cepat, dan rapi.</p>
+        <div class="actions">
+          <button type="button" class="primary" data-go="buat">Buat modul ajar <svg class="ic"><use href="#i-right"/></svg></button>
+          <button type="button" data-go="panduan">Lihat panduan</button>
+        </div>
+      </div>
+      <svg class="hero-art" viewBox="0 0 340 210" role="img" aria-label="Ilustrasi laptop, buku, dan pensil">
+        <ellipse cx="170" cy="192" rx="150" ry="9" fill="#0B2A6F" opacity=".12"/>
+        <path d="M30 170c-6-30 4-60 26-78 2 26 2 52-8 78z" fill="#34A66B"/><path d="M52 172c4-26 18-48 40-60-2 24-10 48-24 60z" fill="#52C58A"/>
+        <path d="M312 170c8-26 2-54-20-72-4 26-2 50 8 72z" fill="#34A66B"/><path d="M290 174c-6-22-20-40-42-50 2 22 12 42 26 50z" fill="#52C58A"/>
+        <rect x="66" y="52" width="196" height="120" rx="12" fill="#14449F"/>
+        <rect x="76" y="62" width="176" height="100" rx="7" fill="#3B82F6"/>
+        <rect x="76" y="62" width="176" height="46" rx="7" fill="#6BA5FA" opacity=".55"/>
+        <path d="M150 88v50l42-25z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+        <rect x="48" y="170" width="232" height="14" rx="7" fill="#0F2F78"/>
+        <rect x="136" y="170" width="56" height="6" rx="3" fill="#2A57B8"/>
+        <path d="M214 12l58 17-58 17-58-17z" fill="#12306E"/><path d="M180 36v16c0 7 15 13 34 13s34-6 34-13V36l-34 10z" fill="#1D4FB5"/>
+        <path d="M272 29v30" stroke="#F5B921" stroke-width="3" stroke-linecap="round"/><circle cx="272" cy="63" r="5" fill="#F5B921"/>
+        <rect x="226" y="146" width="96" height="14" rx="3" fill="#F59E0B"/><rect x="234" y="146" width="82" height="4" fill="#FCD38A" opacity=".7"/>
+        <rect x="222" y="160" width="104" height="14" rx="3" fill="#1D4ED8"/><rect x="230" y="160" width="90" height="4" fill="#7FA8F7" opacity=".7"/>
+        <g transform="rotate(34 300 70)"><rect x="288" y="8" width="24" height="106" rx="4" fill="#F5B921"/><rect x="288" y="8" width="8" height="106" rx="3" fill="#FFD76A"/><path d="M288 114l12 28 12-28z" fill="#F7D9A6"/><path d="M294 130l6 12 6-12z" fill="#3A3A3A"/><rect x="288" y="8" width="24" height="12" rx="4" fill="#E8832A"/></g>
+        <path d="M34 48l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#F5B921"/><path d="M18 92l2.4 5 5 2.4-5 2.4-2.4 5-2.4-5-5-2.4 5-2.4z" fill="#F5B921" opacity=".8"/>
+      </svg>
+    </div>
+
+    <div id="warn" class="warn" hidden></div>
+
+    <div class="cols">
+      <div>
+        <h3 class="blk">Mulai cepat</h3>
+        <div class="quick">
+          <button type="button" class="qc" data-go="buat"><span class="qi"><svg class="ic"><use href="#i-pencil"/></svg></span><span class="t">Modul ajar</span><span class="d">Susun modul lengkap dalam 4 langkah, hasilnya Word dan PDF.</span></button>
+          <button type="button" class="qc" data-go="soal"><span class="qi"><svg class="ic"><use href="#i-exam"/></svg></span><span class="t">Soal evaluasi</span><span class="d">Bank soal, naskah, kisi-kisi, kunci, dan rubrik.</span></button>
+          <button type="button" class="qc" data-go="dokumen"><span class="qi"><svg class="ic"><use href="#i-docs"/></svg></span><span class="t">ATP, LKPD, bahan ajar</span><span class="d">Dokumen pendukung dengan kop dan tanda tangan.</span></button>
+          <button type="button" class="qc" data-go="nilai"><span class="qi"><svg class="ic"><use href="#i-chart"/></svg></span><span class="t">Nilai dan analisis</span><span class="d">Impor nilai, lihat ketuntasan, buat laporan.</span></button>
+        </div>
+      </div>
+      <div>
+        <div class="sc">
+          <h3>Kelengkapan data</h3>
+          <div class="prog">
+            <svg class="donut" id="ringData" viewBox="0 0 120 120" role="img" aria-label="Kelengkapan data"><circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"/><text x="60" y="69" text-anchor="middle">0%</text></svg>
+            <div><small>Status saat ini</small><b id="dataLabel">Memuat...</b></div>
+          </div>
+          <div class="stats">
+            <div><b id="statTp">0</b>Tujuan pembelajaran</div>
+            <div><b id="statGambar">0</b>Gambar</div>
+            <div><b id="statAses">0</b>Asesmen nilai</div>
+          </div>
+        </div>
+        <div class="sc">
+          <h3>Modul terakhir</h3>
+          <ul class="hist" id="hist"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BUAT MODUL ================= -->
+  <section class="view" id="v-buat" role="tabpanel" hidden>
+    <div class="cols">
+      <div class="card">
+        <div class="cardhead">
+          <span class="chico"><svg class="ic"><use href="#i-pencil"/></svg></span>
+          <div><h2>Buat Modul Ajar Baru</h2><p>Lengkapi informasi berikut untuk memulai pembuatan modul ajar.</p></div>
+        </div>
+        <ol class="stepper" aria-label="Langkah pembuatan modul">
+          <li class="stp on" data-n="1"><button type="button" class="dot" aria-label="Langkah 1: Informasi Pembelajaran">1</button><span class="lbl">Informasi Pembelajaran</span></li>
+          <li class="stp" data-n="2"><button type="button" class="dot" aria-label="Langkah 2: Waktu dan Pola">2</button><span class="lbl">Waktu dan Pola</span></li>
+          <li class="stp" data-n="3"><button type="button" class="dot" aria-label="Langkah 3: Profil dan Lampiran">3</button><span class="lbl">Profil dan Lampiran</span></li>
+          <li class="stp" data-n="4"><button type="button" class="dot" aria-label="Langkah 4: Hasil Modul">4</button><span class="lbl">Hasil Modul</span></li>
+        </ol>
+        <p class="stepnow" id="stepNow" aria-live="polite">Langkah 1 dari 4: Informasi Pembelajaran</p>
+
+        <div id="w1">
+          <label for="tp">Tujuan pembelajaran *</label>
+          <select id="tp"></select>
+          <div class="tracing" id="tpInfo" aria-live="polite"></div>
+          <label for="topik">Topik modul *</label>
+          <div class="inline">
+            <input type="text" id="topik" autocomplete="off">
+            <button type="button" id="ide">Beri ide topik</button>
+          </div>
+          <span class="hint">Ide diambil dari menu Bank ide. Tambahkan sendiri di sana agar selalu mengikuti tren.</span>
+          <label for="software">Software yang dipakai</label>
+          <input type="text" id="software" autocomplete="off" placeholder="Contoh: Blender">
+          <p class="note bad" id="w1Note" aria-live="polite"></p>
+          <div class="wnav"><button type="button" class="primary" data-next="2">Lanjutkan <svg class="ic"><use href="#i-right"/></svg></button></div>
+        </div>
+
+        <div id="w2" hidden>
+          <div class="row">
+            <div><label for="jpTotal">Total jam pelajaran (JP) *</label><input type="number" id="jpTotal" min="1" max="60" value="8"></div>
+            <div><label for="jpPer">JP per pertemuan *</label><input type="number" id="jpPer" min="1" max="12" value="4"></div>
+          </div>
+          <label for="model">Pola pembelajaran</label>
+          <select id="model">
+            <option value="campuran">Campuran: teori, demonstrasi, praktik, projek</option>
+            <option value="teori">Teori dan diskusi</option>
+            <option value="demo">Demonstrasi</option>
+            <option value="praktik">Praktik terbimbing</option>
+            <option value="projek">Projek</option>
+          </select>
+          <p class="note bad" id="w2Note" aria-live="polite"></p>
+          <div class="wnav"><button type="button" data-prev="1"><svg class="ic"><use href="#i-left"/></svg> Kembali</button><button type="button" class="primary" data-next="3">Lanjutkan <svg class="ic"><use href="#i-right"/></svg></button></div>
+        </div>
+
+        <div id="w3" hidden>
+          <label>Dimensi profil lulusan</label>
+          <div class="checks" id="profil"></div>
+          <label>Gambar referensi (opsional)</label>
+          <div class="checks" id="mdGambar"></div>
+          <span class="hint">Masuk sebagai Lampiran 3. Unggah gambar di menu Bank ide.</span>
+          <label class="check" style="margin-top:16px"><input type="checkbox" id="ai"> <span>Pakai AI untuk narasi <span class="hint" id="aiHint"></span></span></label>
+          <div class="wnav"><button type="button" data-prev="2"><svg class="ic"><use href="#i-left"/></svg> Kembali</button><button type="button" class="primary" data-next="4">Lanjutkan <svg class="ic"><use href="#i-right"/></svg></button></div>
+        </div>
+
+        <div id="w4" hidden>
+          <label style="margin-top:6px">Periksa pilihanmu</label>
+          <dl class="ringkas" id="ringkas"></dl>
+          <div class="scrub" id="scrub" role="status">
+            <div class="track"><div class="playhead"></div></div>
+            <p>Menyusun dokumen, membuat file Word dan PDF. Biasanya sekitar setengah menit.</p>
+          </div>
+          <div class="error" id="err" role="alert"></div>
+          <div class="result" id="res">
+            <h3 id="resNama"></h3>
+            <p class="meta" id="resMeta"></p>
+            <div class="links">
+              <a class="btn" id="lDocx" target="_blank" rel="noopener">Buka Word (.docx)</a>
+              <a class="btn" id="lPdf" target="_blank" rel="noopener">Buka PDF</a>
+              <a class="btn" id="lDoc" target="_blank" rel="noopener">Edit di Google Docs</a>
+            </div>
+            <div class="actions"><button type="button" id="baru">Buat modul baru</button></div>
+          </div>
+          <div class="wnav"><button type="button" data-prev="3"><svg class="ic"><use href="#i-left"/></svg> Kembali</button><button type="button" class="primary" id="buat">Buat modul ajar</button></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sc tips">
+          <div class="th"><svg class="ic"><use href="#i-bulb"/></svg>Tips Penyusunan</div>
+          <ul>
+            <li><span class="ck"><svg class="ic"><use href="#i-check"/></svg></span>Pilih topik yang sesuai dengan capaian pembelajaran.</li>
+            <li><span class="ck"><svg class="ic"><use href="#i-check"/></svg></span>Tambahkan gambar referensi agar modul lebih menarik.</li>
+            <li><span class="ck"><svg class="ic"><use href="#i-check"/></svg></span>Pastikan tujuan pembelajaran jelas dan terukur.</li>
+          </ul>
+        </div>
+        <div class="sc">
+          <h3>Ringkasan Progres</h3>
+          <div class="prog">
+            <svg class="donut" id="ringWiz" viewBox="0 0 120 120" role="img" aria-label="Progres pembuatan modul"><circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="235.62" transform="rotate(-90 60 60)"/><text x="60" y="69" text-anchor="middle">25%</text></svg>
+            <div><small>Langkah saat ini:</small><b id="langkahNama">Informasi Pembelajaran</b></div>
+          </div>
+          <p class="semangat"><svg class="ic" style="vertical-align:-4px"><use href="#i-rocket"/></svg> Semangat! Mari lanjutkan ke tahap berikutnya.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PANDUAN ================= -->
+  <section class="view" id="v-panduan" role="tabpanel" hidden>
+    <h2 class="sec" style="margin-bottom:14px">Urutan memakai aplikasi</h2>
+    <ol class="guide">
+      <li><div><b>Isi Pengaturan</b><span>Nama sekolah, alamat, logo, dan nama penandatangan. Sekali isi, dipakai di semua dokumen.</span></div></li>
+      <li><div><b>Isi CP dan TP</b><span>Salin capaian dan tujuan pembelajaran dari dokumen resmi. Hapus baris contoh.</span></div></li>
+      <li><div><b>Buat modul ajar</b><span>Ikuti 4 langkah, lalu unduh Word atau PDF. Periksa dan sunting hasilnya di Google Docs.</span></div></li>
+      <li><div><b>Siapkan soal</b><span>Tambah soal ke bank (manual, template, atau AI), lalu rakit paket naskah, kisi-kisi, dan kunci.</span></div></li>
+      <li><div><b>Buat dokumen pendukung</b><span>ATP, LKPD, dan bahan ajar di menu Dokumen. Gambar dari Bank ide bisa disisipkan.</span></div></li>
+      <li><div><b>Impor nilai dan analisis</b><span>Unggah Excel, CSV, atau tautan Google Sheet. Lihat ketuntasan, remedial, dan pengayaan, lalu buat laporan.</span></div></li>
+    </ol>
+    <div class="group">
+      <h2 class="sec">Catatan penting</h2>
+      <p class="lead">Narasi dari AI dan template selalu perlu diperiksa guru sebelum dipakai. Data siswa tersimpan di spreadsheet database milikmu, jadi jangan bagikan spreadsheet atau tautan aplikasi ke orang lain.</p>
+    </div>
+  </section>
+
+  <!-- ================= SOAL ================= -->
+  <section class="view" id="v-soal" role="tabpanel" hidden>
+    <div class="group">
+      <h2 class="sec">Rakit paket soal</h2>
+      <p class="lead">Soal diambil dari bank soal. Hasilnya dua dokumen: naskah soal untuk siswa, dan kisi-kisi dengan kunci dan pedoman penilaian untuk guru.</p>
+      <label for="pkTp">Tujuan pembelajaran</label>
+      <select id="pkTp"></select>
+      <div class="row">
+        <div>
+          <label for="pkAsesmen">Jenis asesmen</label>
+          <select id="pkAsesmen">
+            <option>Asesmen Formatif</option>
+            <option selected>Asesmen Sumatif</option>
+            <option>Sumatif Tengah Semester</option>
+            <option>Sumatif Akhir Semester</option>
+          </select>
+        </div>
+        <div><label for="pkWaktu">Waktu (menit)</label><input type="number" id="pkWaktu" min="10" max="360" value="90"></div>
+      </div>
+      <label>Jumlah soal per bentuk</label>
+      <div class="counts">
+        <div><input type="number" id="pkPg" min="0" max="60" value="10" aria-label="Jumlah pilihan ganda"><span class="hint">Pilihan ganda. <span id="cnt_pg"></span></span></div>
+        <div><input type="number" id="pkUraian" min="0" max="30" value="3" aria-label="Jumlah uraian"><span class="hint">Uraian. <span id="cnt_uraian"></span></span></div>
+        <div><input type="number" id="pkPraktik" min="0" max="10" value="1" aria-label="Jumlah praktik"><span class="hint">Praktik. <span id="cnt_praktik"></span></span></div>
+        <div><input type="number" id="pkProjek" min="0" max="5" value="0" aria-label="Jumlah projek"><span class="hint">Projek. <span id="cnt_projek"></span></span></div>
+      </div>
+      <div class="actions"><button type="button" class="primary block" id="pkBuat">Buat naskah soal dan kisi-kisi</button></div>
+      <div class="scrub" id="pkScrub" role="status">
+        <div class="track"><div class="playhead"></div></div>
+        <p>Menyusun dua dokumen dan mengekspor Word dan PDF. Biasanya sekitar satu menit.</p>
+      </div>
+      <div class="error" id="pkErr" role="alert"></div>
+      <div class="result" id="pkRes"></div>
+    </div>
+
+    <div class="group">
+      <h2 class="sec">Buat draf soal baru</h2>
+      <p class="lead">Uraian, praktik, dan projek bisa dibuat dari template offline. Pilihan ganda butuh AI. Periksa dan sunting draf sebelum disimpan ke bank.</p>
+      <label for="dfTp">Tujuan pembelajaran</label>
+      <select id="dfTp"></select>
+      <label for="dfTopik">Topik</label>
+      <input type="text" id="dfTopik" autocomplete="off">
+      <label for="dfSoftware">Software (untuk soal praktik)</label>
+      <input type="text" id="dfSoftware" autocomplete="off" placeholder="Contoh: Blender">
+      <div class="row">
+        <div>
+          <label for="dfJenis">Bentuk soal</label>
+          <select id="dfJenis"><option value="pg">Pilihan ganda</option><option value="uraian" selected>Uraian</option><option value="praktik">Praktik</option><option value="projek">Projek</option></select>
+        </div>
+        <div>
+          <label for="dfLevel">Level kognitif</label>
+          <select id="dfLevel">
+            <option value="C1">C1 Mengingat</option><option value="C2">C2 Memahami</option><option value="C3" selected>C3 Menerapkan</option>
+            <option value="C4">C4 Menganalisis</option><option value="C5">C5 Mengevaluasi</option><option value="C6">C6 Mencipta</option>
+          </select>
+        </div>
+      </div>
+      <label for="dfJumlah">Jumlah draf</label>
+      <input type="number" id="dfJumlah" min="1" max="10" value="3">
+      <label class="check" style="margin-top:12px"><input type="checkbox" id="dfAI"> <span>Pakai AI <span class="hint" id="dfAIHint"></span></span></label>
+      <div class="actions"><button type="button" class="primary" id="dfBuat">Buat draf</button></div>
+      <p class="note" id="dfNote" aria-live="polite"></p>
+      <div id="dfList"></div>
+      <div class="actions" id="dfAksi" hidden><button type="button" class="primary" id="dfSimpan">Simpan soal terpilih ke bank</button></div>
+    </div>
+
+    <div class="group">
+      <h2 class="sec">Bank soal</h2>
+      <p class="lead">Semua soal tersimpan di sini. Untuk pilihan ganda isi opsi A sampai D dan kunci. Skor kosong berarti memakai skor bawaan (PG 2, uraian 10, praktik 20, projek 30).</p>
+      <div id="edSoal"></div>
+    </div>
+  </section>
+
+  <!-- ================= ATP DAN LKPD ================= -->
+  <section class="view" id="v-dokumen" role="tabpanel" hidden>
+    <div class="group">
+      <h2 class="sec">Bahan ajar (materi)</h2>
+      <p class="lead">Dengan AI, hasilnya draf materi lengkap yang wajib kamu periksa. Tanpa AI, hasilnya kerangka dengan bagian bertanda [ ... ] untuk kamu isi sendiri.</p>
+      <label for="baTp">Tujuan pembelajaran</label>
+      <select id="baTp"></select>
+      <label for="baTopik">Topik</label>
+      <input type="text" id="baTopik" autocomplete="off">
+      <label for="baSoftware">Software yang dipakai</label>
+      <input type="text" id="baSoftware" autocomplete="off" placeholder="Contoh: Blender">
+      <label for="baDalam">Kedalaman</label>
+      <select id="baDalam"><option value="ringkas">Ringkas (3 subbab)</option><option value="lengkap" selected>Lengkap (5 subbab)</option></select>
+      <label>Gambar referensi (opsional)</label>
+      <div class="checks" id="baGambar"></div>
+      <span class="hint">Unggah gambar di tab Bank ide.</span>
+      <label class="check" style="margin-top:12px"><input type="checkbox" id="baAI"> <span>Pakai AI <span class="hint" id="baAIHint"></span></span></label>
+      <div class="actions"><button type="button" class="primary" id="baBuat">Buat bahan ajar</button></div>
+      <div class="scrub" id="baScrub" role="status"><div class="track"><div class="playhead"></div></div><p>Menyusun bahan ajar dan mengekspor Word dan PDF. Dengan AI bisa sampai satu menit.</p></div>
+      <div class="error" id="baErr" role="alert"></div>
+      <div class="result" id="baRes"></div>
+    </div>
+
+    <div class="group">
+      <h2 class="sec">Alur tujuan pembelajaran (ATP)</h2>
+      <p class="lead">Disusun dari data di tab CP dan TP, berurutan sesuai daftar di sana.</p>
+      <div class="row">
+        <div><label for="atFase">Fase</label><select id="atFase"><option>E</option><option>F</option></select></div>
+        <div><label for="atKelas">Kelas</label><select id="atKelas"><option value="">Semua kelas</option><option>X</option><option>XI</option><option>XII</option></select></div>
+      </div>
+      <div class="actions"><button type="button" class="primary" id="atBuat">Buat ATP</button></div>
+      <div class="scrub" id="atScrub" role="status"><div class="track"><div class="playhead"></div></div><p>Menyusun ATP dan mengekspor Word dan PDF.</p></div>
+      <div class="error" id="atErr" role="alert"></div>
+      <div class="result" id="atRes"></div>
+    </div>
+
+    <div class="group">
+      <h2 class="sec">Lembar kerja peserta didik (LKPD)</h2>
+      <p class="lead">Lengkap dengan tujuan, langkah kerja, catatan kerja, daftar periksa, dan refleksi.</p>
+      <label for="lkTp">Tujuan pembelajaran</label>
+      <select id="lkTp"></select>
+      <label for="lkTopik">Topik</label>
+      <input type="text" id="lkTopik" autocomplete="off">
+      <label for="lkSoftware">Software yang dipakai</label>
+      <input type="text" id="lkSoftware" autocomplete="off" placeholder="Contoh: Blender">
+      <div class="row">
+        <div><label for="lkBentuk">Bentuk kerja</label><select id="lkBentuk"><option>Kelompok</option><option>Individu</option><option>Berpasangan</option></select></div>
+        <div><label for="lkWaktu">Waktu (menit)</label><input type="number" id="lkWaktu" min="10" max="360" value="90"></div>
+      </div>
+      <label>Gambar referensi (opsional)</label>
+      <div class="checks" id="lkGambar"></div>
+      <span class="hint">Unggah gambar di tab Bank ide.</span>
+      <div class="actions"><button type="button" class="primary" id="lkBuat">Buat LKPD</button></div>
+      <div class="scrub" id="lkScrub" role="status"><div class="track"><div class="playhead"></div></div><p>Menyusun LKPD dan mengekspor Word dan PDF.</p></div>
+      <div class="error" id="lkErr" role="alert"></div>
+      <div class="result" id="lkRes"></div>
+    </div>
+  </section>
+
+  <!-- ================= NILAI ================= -->
+  <section class="view" id="v-nilai" role="tabpanel" hidden>
+    <p class="priv">Data siswa disimpan di spreadsheet database milikmu. Jangan bagikan spreadsheet atau tautan aplikasi ini ke orang lain.</p>
+
+    <div class="group">
+      <h2 class="sec">1. Impor nilai</h2>
+      <p class="lead">Dari file Excel, CSV, atau Google Sheet. Satu kolom nilai menjadi satu asesmen. Mengimpor ulang asesmen yang namanya sama akan memperbarui nilainya.</p>
+      <label for="nlSumber">Sumber data</label>
+      <select id="nlSumber"><option value="file">File Excel atau CSV</option><option value="gsheet">Google Sheet (tautan)</option></select>
+      <div id="nlFileBox">
+        <label for="nlFile">Pilih file</label>
+        <input type="file" id="nlFile" accept=".xlsx,.xls,.csv">
+      </div>
+      <div id="nlUrlBox" hidden>
+        <label for="nlUrl">Tautan Google Sheet</label>
+        <input type="text" id="nlUrl" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/...">
+        <span class="hint">Sheet harus bisa diakses oleh akun Google yang kamu pakai di sini.</span>
+      </div>
+      <div class="actions"><button type="button" id="nlBaca">Baca data</button></div>
+      <p class="note" id="nlNote" aria-live="polite"></p>
+
+      <div id="nlMap" hidden>
+        <label for="nlTab">Tab / lembar</label>
+        <select id="nlTab"></select>
+        <label class="check"><input type="checkbox" id="nlHeader" checked> <span>Baris pertama adalah judul kolom</span></label>
+        <div class="row">
+          <div><label for="nlColNama">Kolom nama siswa</label><select id="nlColNama"></select></div>
+          <div><label for="nlColNis">Kolom NIS (opsional)</label><select id="nlColNis"></select></div>
+        </div>
+        <div class="row">
+          <div><label for="nlColKelas">Kolom kelas (opsional)</label><select id="nlColKelas"></select></div>
+          <div><label for="nlKelas">Kelas jika tidak ada kolom kelas</label><input type="text" id="nlKelas" autocomplete="off" placeholder="Contoh: X Animasi 1"></div>
+        </div>
+        <label>Kolom nilai yang diimpor</label>
+        <div id="nlKolom"></div>
+        <div class="row">
+          <div><label for="nlTanggal">Tanggal asesmen</label><input type="text" id="nlTanggal" placeholder="2026-12-01"></div>
+          <div><label for="nlTp">Tujuan pembelajaran (opsional)</label><select id="nlTp"></select></div>
+        </div>
+        <label>Pratinjau data</label>
+        <div class="tblwrap"><table class="tbl" id="nlPrev"></table></div>
+        <div class="actions"><button type="button" class="primary" id="nlImpor">Impor nilai</button></div>
+        <p class="note" id="nlHasil" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2 class="sec">2. Analisis nilai</h2>
+      <label for="anKelas">Kelas</label>
+      <select id="anKelas"></select>
+      <label>Asesmen yang dianalisis</label>
+      <div class="checks" id="anAsesmen"></div>
+      <div class="actions">
+        <button type="button" class="primary" id="anTampil">Tampilkan analisis</button>
+        <button type="button" id="anLaporan">Buat laporan (Word dan PDF)</button>
+      </div>
+      <p class="note" id="anNote" aria-live="polite"></p>
+      <div class="scrub" id="anScrub" role="status"><div class="track"><div class="playhead"></div></div><p>Menyusun laporan dan mengekspor Word dan PDF.</p></div>
+      <div class="result" id="anRes"></div>
+      <div id="anHasil"></div>
+    </div>
+
+    <div class="group">
+      <h2 class="sec">3. Kelola data</h2>
+      <p class="lead">Asesmen yang sudah diimpor. Menghapus asesmen juga menghapus semua nilainya.</p>
+      <ul class="items" id="asList"></ul>
+      <p class="note" id="asNote" aria-live="polite"></p>
+      <h2 class="sec" style="margin-top:22px">Daftar siswa</h2>
+      <div id="edSiswa"></div>
+      <div class="actions"><button type="button" class="danger" id="hapusSemua">Hapus semua data siswa dan nilai</button></div>
+      <p class="note" id="hsNote" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- ================= PENGATURAN ================= -->
+  <section class="view" id="v-pengaturan" role="tabpanel" hidden>
+    <div class="group">
+      <h2 class="sec">Sekolah</h2>
+      <p class="lead">Tampil pada kop dan identitas modul.</p>
+      <div id="fSekolah"></div>
+    </div>
+
+    <div class="group">
+      <h2 class="sec">Logo</h2>
+      <p class="lead">PNG, JPG, atau GIF, maksimal 3 MB. Logo tersimpan otomatis di Drive kamu.</p>
+      <div class="logoBox">
+        <div class="logoPrev" id="logoPrev">Belum ada logo</div>
+        <div>
+          <input type="file" id="logoFile" accept="image/png,image/jpeg,image/gif" hidden>
+          <button type="button" id="logoPilih">Pilih file logo</button>
+          <button type="button" class="danger small" id="logoHapus" hidden>Hapus logo</button>
+        </div>
+      </div>
+      <p class="note" id="logoNote" aria-live="polite"></p>
+    </div>
+
+    <div class="group">
+      <h2 class="sec">Penandatangan</h2>
+      <p class="lead">NIP boleh dikosongkan.</p>
+      <div id="fTtd"></div>
+    </div>
+
+    <div class="group">
+      <h2 class="sec">Dokumen</h2>
+      <div id="fDokumen"></div>
+    </div>
+
+    <div class="actions"><button type="button" class="primary" id="simpanPeng">Simpan pengaturan</button></div>
+    <p class="note" id="pengNote" aria-live="polite"></p>
+
+    <div class="group">
+      <h2 class="sec">Sambungan data</h2>
+      <p class="lead">Periksa aplikasi terhubung ke spreadsheet yang mana dan berapa data yang tersimpan.</p>
+      <button type="button" id="cekData">Cek data tersimpan</button>
+      <div class="tracing" id="diag" hidden></div>
+    </div>
+
+    <div class="group">
+      <h2 class="sec">AI opsional</h2>
+      <p class="lead">Tanpa kunci API, aplikasi memakai generator offline. Kunci disimpan aman di server dan tidak ditampilkan lagi.</p>
+      <label for="apiKey">Kunci API Gemini</label>
+      <input type="password" id="apiKey" autocomplete="off" placeholder="Tempel kunci di sini">
+      <p class="hint" id="aiStatus"></p>
+      <div id="fAI"></div>
+      <div class="actions">
+        <button type="button" id="simpanKey">Simpan kunci</button>
+        <button type="button" class="danger" id="hapusKey">Hapus kunci</button>
+      </div>
+      <p class="note" id="keyNote" aria-live="polite"></p>
+    </div>
+  
+    <div class="group" id="gSambungan" hidden>
+      <h2 class="sec">Sambungan ke Google</h2>
+      <p class="lead" id="smInfo"></p>
+      <div class="actions"><button type="button" id="smUbah">Ubah sambungan</button><button type="button" class="danger" id="smPutus">Putuskan di perangkat ini</button></div>
+    </div>
+  </section>
+
+  <!-- ================= CP DAN TP ================= -->
+  <section class="view" id="v-cptp" role="tabpanel" hidden>
+    <h2 class="sec">Capaian dan tujuan pembelajaran</h2>
+    <p class="lead">Salin teks dari dokumen resmi. Tujuan pembelajaran ditulis satu per baris.</p>
+    <div id="edCptp"></div>
+  </section>
+
+  <!-- ================= BANK IDE ================= -->
+  <section class="view" id="v-bank" role="tabpanel" hidden>
+    <div class="group">
+      <h2 class="sec">Pustaka gambar</h2>
+      <p class="lead">Unggah gambar referensi (sketsa, contoh pose, diagram) untuk disisipkan ke modul ajar dan LKPD. PNG, JPG, atau GIF; gambar besar diperkecil otomatis.</p>
+      <label for="gmJudul">Judul gambar</label>
+      <input type="text" id="gmJudul" autocomplete="off">
+      <label for="gmKet">Keterangan (opsional)</label>
+      <input type="text" id="gmKet" autocomplete="off">
+      <input type="file" id="gmFile" accept="image/png,image/jpeg,image/gif" hidden>
+      <div class="actions"><button type="button" class="primary" id="gmUnggah">Pilih gambar dan unggah</button></div>
+      <p class="note" id="gmNote" aria-live="polite"></p>
+      <ul class="items" id="gmList"></ul>
+    </div>
+    <div class="group">
+      <h2 class="sec">Ide topik</h2>
+      <p class="lead">Dipakai tombol "Beri ide topik". Perbarui sesuai tren animasi terbaru.</p>
+      <div id="edTopik"></div>
+    </div>
+    <div class="group">
+      <h2 class="sec">Dimensi profil lulusan</h2>
+      <p class="lead">Sesuaikan dengan dokumen kurikulum yang berlaku.</p>
+      <div id="edProfil"></div>
+    </div>
+    <div class="group">
+      <h2 class="sec">Bank kalimat kegiatan</h2>
+      <p class="lead">Makin banyak variasi, makin beragam hasil modul. Pakai {topik} dan {software} sebagai pengganti otomatis.</p>
+      <div id="edKalimat"></div>
+    </div>
+  </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+/* Penyambung GitHub Pages: aktif hanya di luar Google Apps Script. Di dalam Apps Script, objek google.script.run sudah ada dan blok ini tidak melakukan apa-apa. */
+(function () {
+  if (window.google && window.google.script && window.google.script.run) return;
+  var K_URL = 'mma_url', K_KEY = 'mma_key';
+  function baca(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function simpan(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function hapus(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function el(id) { return document.getElementById(id); }
+  var URL_OK = /^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+|macros)\/s\/[^\/]+\/exec$/;
+
+  function tampilModal(pesan, bisaBatal) {
+    el('modalSambung').hidden = false; el('smPesan').textContent = pesan || '';
+    el('smUrl').value = baca(K_URL); el('smKey').value = ''; el('smBatal').hidden = !bisaBatal;
+    setTimeout(function () { (el('smUrl').value ? el('smKey') : el('smUrl')).focus(); }, 0);
+  }
+
+  // Memanggil fungsi di server Apps Script lewat API. cobaUrl/cobaKey dipakai untuk menguji sambungan baru.
+  function api(fn, args, cobaUrl, cobaKey) {
+    var url = cobaUrl || baca(K_URL), key = cobaKey || baca(K_KEY);
+    if (!url || !key) { tampilModal(''); return new Promise(function () {}); }
+    return fetch(url, { method: 'POST', body: JSON.stringify({ fn: fn, args: args, key: key }) })
+      .then(function (r) { return r.text(); })
+      .then(function (t) {
+        var j; try { j = JSON.parse(t); } catch (e) { throw new Error('Server tidak menjawab dengan benar. Pastikan akses deployment diatur "Siapa saja" dan tautannya berakhiran /exec.'); }
+        if (!j.ok) { if (j.code === 'AUTH' && !cobaUrl) tampilModal('Kunci akses salah atau sudah diganti. Masukkan kunci yang benar.', false); throw new Error(j.error || 'Terjadi kesalahan.'); }
+        return j.data;
+      }, function () { throw new Error('Tidak dapat terhubung ke Google Apps Script. Periksa koneksi internet dan tautan Web App, dan pastikan akses deployment "Siapa saja".'); });
+  }
+
+  function penjalan() {
+    var ok = null, gagal = null;
+    var p = new Proxy({}, { get: function (t, nama) {
+      if (nama === 'withSuccessHandler') return function (f) { ok = f; return p; };
+      if (nama === 'withFailureHandler') return function (f) { gagal = f; return p; };
+      return function () {
+        var args = Array.prototype.slice.call(arguments);
+        api(String(nama), args).then(function (r) { if (ok) ok(r); }, function (e) { if (gagal) gagal(e); else if (window.console) console.error(e); });
+      };
+    } });
+    return p;
+  }
+  window.google = { script: { get run() { return penjalan(); } } };
+
+  el('smSimpan').addEventListener('click', function () {
+    var url = el('smUrl').value.trim(), key = el('smKey').value.trim();
+    if (!URL_OK.test(url)) { el('smPesan').textContent = 'Tautan harus berawalan https://script.google.com/macros/s/ dan berakhiran /exec.'; el('smUrl').focus(); return; }
+    if (!key) { el('smPesan').textContent = 'Isi kunci akses.'; el('smKey').focus(); return; }
+    var b = el('smSimpan'); b.disabled = true; el('smPesan').textContent = 'Menguji sambungan...';
+    api('ping', [], url, key).then(function () { simpan(K_URL, url); simpan(K_KEY, key); location.reload(); },
+      function (e) { b.disabled = false; el('smPesan').textContent = e.message; });
+  });
+  el('smBatal').addEventListener('click', function () { el('modalSambung').hidden = true; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !el('smBatal').hidden) el('modalSambung').hidden = true; });
+
+  // Bagian Sambungan di halaman Pengaturan
+  el('gSambungan').hidden = false;
+  var u = baca(K_URL);
+  el('smInfo').textContent = u ? 'Tersambung ke: ' + u.replace(/^(https:\/\/script\.google\.com\/[^]*?\/s\/)(.{6}).*(.{6})\/exec$/, '$1$2...$3/exec') : 'Belum tersambung.';
+  el('smUbah').addEventListener('click', function () { tampilModal('', true); });
+  el('smPutus').addEventListener('click', function () { hapus(K_URL); hapus(K_KEY); location.reload(); });
+  if (!baca(K_URL) || !baca(K_KEY)) tampilModal('', false);
+})();
+</script>
+<script>
+  var DATA = null;
+  var ED = {};
+  var JENIS = [['pg', 'Pilihan ganda'], ['uraian', 'Uraian'], ['praktik', 'Praktik'], ['projek', 'Projek']];
+  var KUNCI = ['nama_sekolah','alamat','kota','tahun_ajaran','mapel','pendekatan','menit_per_jp','kktp','warna_utama',
+               'kepsek_nama','kepsek_nip','waka_nama','waka_nip','guru_nama','guru_nip','gemini_model'];
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+  function pesanError(e) { var m = (e && e.message) ? e.message : String(e); return m.replace(/^Error:\s*/, '') || 'Terjadi kesalahan. Coba lagi.'; }
+  function catat(node, teks, buruk) { node.textContent = teks; node.className = 'note' + (buruk ? ' bad' : ''); }
+
+  // Panggil fungsi server dengan penanganan sukses dan gagal.
+  function panggil(nama, args, ok, noteEl) {
+    var r = google.script.run
+      .withSuccessHandler(function (x) { if (ok) ok(x); })
+      .withFailureHandler(function (e) { if (noteEl) catat(noteEl, pesanError(e), true); else tampilError(e); });
+    r[nama].apply(r, args || []);
+  }
+
+  /* ---------- Tab ---------- */
+  var DAFTAR_VIEW = ['beranda', 'buat', 'soal', 'dokumen', 'nilai', 'cptp', 'bank', 'pengaturan', 'panduan'];
+  var JUDUL = {
+    beranda: ['Generator Modul Ajar Animasi', 'Rancang pembelajaran yang menarik dan terstruktur.'],
+    buat: ['Generator Modul Ajar Animasi', 'Rancang pembelajaran yang menarik dan terstruktur.'],
+    soal: ['Soal Evaluasi', 'Bank soal, draf, dan paket soal lengkap dengan kisi-kisi.'],
+    dokumen: ['Dokumen Pendukung', 'ATP, LKPD, dan bahan ajar.'],
+    nilai: ['Nilai dan Analisis', 'Impor nilai, lihat ketuntasan, dan buat laporan.'],
+    cptp: ['CP dan TP', 'Capaian dan tujuan pembelajaran dari dokumen resmi.'],
+    bank: ['Bank Ide', 'Ide topik, profil lulusan, kalimat kegiatan, dan pustaka gambar.'],
+    pengaturan: ['Pengaturan', 'Data sekolah, penandatangan, dan AI.'],
+    panduan: ['Panduan', 'Urutan memakai aplikasi ini.']
+  };
+
+  function bukaMenu(buka) {
+    $('side').classList.toggle('open', buka); $('scrim').hidden = !buka;
+    $('hamb').setAttribute('aria-expanded', buka ? 'true' : 'false'); document.body.classList.toggle('noscroll', buka);
+  }
+
+  function bukaTab(nama) {
+    DAFTAR_VIEW.forEach(function (t) { $('v-' + t).hidden = (t !== nama); });
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+      b.setAttribute('aria-selected', b.getAttribute('data-tab') === nama ? 'true' : 'false');
+    });
+    var j = JUDUL[nama] || JUDUL.beranda; $('pgJudul').textContent = j[0]; $('pgSub').textContent = j[1];
+    bukaMenu(false);
+    window.scrollTo(0, 0);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+    b.addEventListener('click', function () { bukaTab(b.getAttribute('data-tab')); });
+  });
+
+  /* ---------- Muat data awal ---------- */
+  window.addEventListener('load', function () {
+    bangunFormPengaturan();
+    bangunEditor();
+    muatInit();
+    muatPengaturan();
+  });
+
+  function muatInit() {
+    panggil('getInit', [], isiBuat);
+  }
+
+  function isiBuat(d) {
+    DATA = d;
+    // peringatan dengan tombol menuju tab yang tepat
+    var w = $('warn'); w.textContent = '';
+    if (d.peringatan && d.peringatan.length) {
+      w.hidden = false;
+      w.appendChild(el('strong', 'Lengkapi dulu agar hasil siap dipakai:'));
+      var ul = el('ul');
+      d.peringatan.forEach(function (p) {
+        var li = el('li'); li.appendChild(el('span', p.teks));
+        var b = el('button', p.tab === 'cptp' ? 'Isi CP dan TP' : 'Isi pengaturan', 'small');
+        b.type = 'button'; b.addEventListener('click', function () { bukaTab(p.tab); });
+        li.appendChild(b); ul.appendChild(li);
+      });
+      w.appendChild(ul);
+    } else { w.hidden = true; }
+
+    // tujuan pembelajaran (pertahankan pilihan jika masih ada)
+    var sel = $('tp'), lama = sel.value; sel.textContent = '';
+    d.tps.forEach(function (t) {
+      var o = el('option', 'Fase ' + t.fase + ', Kelas ' + t.kelas + ': ' + t.topik); o.value = t.id; sel.appendChild(o);
+    });
+    if (lama && d.tps.some(function (t) { return t.id === lama; })) sel.value = lama;
+    sel.onchange = function () { pilihTP(true); };
+    if (d.tps.length) pilihTP(!lama); else { $('tpInfo').textContent = 'Belum ada tujuan pembelajaran. Tambahkan di tab CP dan TP.'; }
+
+    // profil lulusan (pertahankan centang)
+    var dicentang = Array.prototype.slice.call(document.querySelectorAll('#profil input:checked')).map(function (c) { return c.value; });
+    if (!dicentang.length && !$('profil').children.length) dicentang = ['Penalaran Kritis', 'Kreativitas', 'Kolaborasi'];
+    $('profil').textContent = '';
+    d.profil.forEach(function (p) {
+      var lab = el('label', undefined, 'check');
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = p; cb.checked = dicentang.indexOf(p) >= 0;
+      lab.appendChild(cb); lab.appendChild(el('span', p)); $('profil').appendChild(lab);
+    });
+
+    // AI
+    if (!d.punyaAI) { $('ai').checked = false; $('ai').disabled = true; $('aiHint').textContent = '(isi kunci API di tab Pengaturan)'; }
+    else { $('ai').disabled = false; $('aiHint').textContent = '(opsional, butuh internet)'; }
+    isiOpsiTP();
+    renderGambar(d.gambar);
+    renderNilaiMeta();
+    if (!d.punyaAI) { $('baAI').checked = false; $('baAI').disabled = true; $('baAIHint').textContent = '(isi kunci API di tab Pengaturan)'; }
+    else { $('baAI').disabled = false; $('baAIHint').textContent = '(butuh internet)'; }
+    if (!d.punyaAI) { $('dfAI').checked = false; $('dfAI').disabled = true; $('dfAIHint').textContent = '(isi kunci API di tab Pengaturan)'; }
+    else { $('dfAI').disabled = false; $('dfAIHint').textContent = '(butuh internet)'; }
+    renderRiwayat(d.riwayat);
+    renderBeranda(d);
+  }
+
+  function opsiTP(denganSemua) {
+    var o = denganSemua ? [['', 'Semua tujuan pembelajaran']] : [];
+    DATA.tps.forEach(function (t) { o.push([t.id, 'Fase ' + t.fase + ', Kelas ' + t.kelas + ': ' + t.topik]); });
+    return o;
+  }
+  function isiSelect(sel, opsi) {
+    var lama = sel.value; sel.textContent = '';
+    opsi.forEach(function (x) { var o = el('option', x[1]); o.value = x[0]; sel.appendChild(o); });
+    if (lama && opsi.some(function (x) { return x[0] === lama; })) sel.value = lama;
+  }
+  function isiOpsiTP() {
+    isiSelect($('pkTp'), opsiTP(true));
+    isiSelect($('dfTp'), opsiTP(false));
+    isiSelect($('lkTp'), opsiTP(false));
+    isiSelect($('baTp'), opsiTP(false));
+    if (!$('baTopik').value) baIsiTopik();
+    if (!$('lkTopik').value) lkIsiTopik();
+    if (!$('dfTopik').value) dfIsiTopik();
+    if (ED.soal) ED.soal.setOpsi('tp_id', opsiTP(false).length ? opsiTP(false) : [['', '(belum ada TP)']]);
+    perbaruiHitung();
+  }
+  function baIsiTopik() {
+    var id = $('baTp').value, t = DATA && DATA.tps.filter(function (x) { return x.id === id; })[0];
+    if (t) $('baTopik').value = t.topik;
+  }
+  function lkIsiTopik() {
+    var id = $('lkTp').value, t = DATA && DATA.tps.filter(function (x) { return x.id === id; })[0];
+    if (t) $('lkTopik').value = t.topik;
+  }
+  function dfIsiTopik() {
+    var id = $('dfTp').value, t = DATA && DATA.tps.filter(function (x) { return x.id === id; })[0];
+    if (t) $('dfTopik').value = t.topik;
+  }
+
+  function tpTerpilih() {
+    var id = $('tp').value;
+    return DATA && DATA.tps.filter(function (t) { return t.id === id; })[0];
+  }
+
+  function pilihTP(isiUlang) {
+    var t = tpTerpilih(); if (!t) return;
+    var box = $('tpInfo'); box.textContent = '';
+    box.appendChild(el('b', 'Elemen')); box.appendChild(el('p', t.elemen));
+    box.appendChild(el('b', 'Capaian pembelajaran')); box.appendChild(el('p', t.cp));
+    box.appendChild(el('b', 'Tujuan pembelajaran')); box.appendChild(el('p', t.tp));
+    if (isiUlang) { $('topik').value = t.topik; $('jpTotal').value = t.jp; $('model').value = t.model; }
+  }
+
+  $('ide').addEventListener('click', function () {
+    var list = DATA && DATA.topik; if (!list || !list.length) return;
+    var i = list[Math.floor(Math.random() * list.length)];
+    $('topik').value = i.topik; $('software').value = i.software;
+  });
+
+  $('buat').addEventListener('click', function () {
+    var t = tpTerpilih();
+    if (!t) { tampilError('Pilih tujuan pembelajaran terlebih dahulu.'); return; }
+    var profil = Array.prototype.slice.call(document.querySelectorAll('#profil input:checked')).map(function (c) { return c.value; });
+    var f = { tpId: t.id, topik: $('topik').value, software: $('software').value,
+      jpTotal: $('jpTotal').value, jpPer: $('jpPer').value, model: $('model').value,
+      profil: profil, pakaiAI: $('ai').checked && !$('ai').disabled, gambarIds: centangId('mdGambar') };
+    $('err').classList.remove('on'); $('res').classList.remove('on');
+    $('buat').disabled = true; $('buat').textContent = 'Sedang membuat...';
+    $('scrub').classList.add('on');
+    google.script.run
+      .withSuccessHandler(function (r) { selesai(); tampilHasil(r); })
+      .withFailureHandler(function (e) { selesai(); tampilError(e); })
+      .generateModul(f);
+  });
+
+  function selesai() { $('buat').disabled = false; $('buat').textContent = 'Buat modul ajar'; $('scrub').classList.remove('on'); }
+
+  function tampilHasil(r) {
+    $('resNama').textContent = r.nama;
+    $('resMeta').textContent = r.pertemuan + ' pertemuan, ' + r.jp + ' JP' + (r.aiDipakai ? ', narasi dibantu AI' : ', narasi dari generator offline');
+    $('lDocx').href = r.docxUrl; $('lPdf').href = r.pdfUrl; $('lDoc').href = r.docUrl;
+    $('res').classList.add('on');
+    setRing('ringWiz', 100); $('langkahNama').textContent = 'Selesai';
+    panggil('getRiwayat', [], renderRiwayat);
+  }
+
+  function tampilError(e) { $('err').textContent = pesanError(e); $('err').classList.add('on'); }
+
+  function renderRiwayat(list) {
+    var ul = $('hist'); ul.textContent = '';
+    if (!list || !list.length) { ul.appendChild(el('li', 'Belum ada modul. Hasil pertamamu akan muncul di sini.', 'empty')); return; }
+    list.forEach(function (m) {
+      var li = el('li'); li.appendChild(el('span', m.judul, 't'));
+      [['Word', m.docx], ['PDF', m.pdf], ['Docs', m.doc]].forEach(function (x) {
+        var a = el('a', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener'; li.appendChild(a);
+      });
+      ul.appendChild(li);
+    });
+  }
+
+  /* ---------- Pengaturan ---------- */
+  function buatField(parent, id, label, tipe, hint) {
+    var l = el('label', label); l.setAttribute('for', id); parent.appendChild(l);
+    var i = document.createElement('input'); i.type = tipe || 'text'; i.id = id; i.autocomplete = 'off';
+    if (tipe === 'number') { i.min = '1'; }
+    parent.appendChild(i);
+    if (hint) parent.appendChild(el('span', hint, 'hint'));
+    return i;
+  }
+
+  function bangunFormPengaturan() {
+    var s = $('fSekolah');
+    buatField(s, 'p_nama_sekolah', 'Nama sekolah');
+    buatField(s, 'p_alamat', 'Alamat sekolah');
+    var r = el('div', undefined, 'row'); s.appendChild(r);
+    var a = el('div'), b = el('div'); r.appendChild(a); r.appendChild(b);
+    buatField(a, 'p_kota', 'Kota (untuk tanda tangan)');
+    buatField(b, 'p_tahun_ajaran', 'Tahun ajaran');
+    buatField(s, 'p_mapel', 'Mata pelajaran atau konsentrasi keahlian');
+
+    var t = $('fTtd');
+    [['kepsek', 'Kepala Sekolah'], ['waka', 'Waka Bidang Kurikulum'], ['guru', 'Guru penyusun']].forEach(function (x) {
+      var rr = el('div', undefined, 'row'); t.appendChild(rr);
+      var c1 = el('div'), c2 = el('div'); rr.appendChild(c1); rr.appendChild(c2);
+      buatField(c1, 'p_' + x[0] + '_nama', 'Nama ' + x[1]);
+      buatField(c2, 'p_' + x[0] + '_nip', 'NIP ' + x[1]);
+    });
+
+    var d = $('fDokumen');
+    var rd = el('div', undefined, 'row'); d.appendChild(rd);
+    var d1 = el('div'), d2 = el('div'); rd.appendChild(d1); rd.appendChild(d2);
+    buatField(d1, 'p_menit_per_jp', 'Menit per jam pelajaran', 'number');
+    buatField(d2, 'p_warna_utama', 'Warna judul dan tabel', 'color');
+    buatField(d, 'p_kktp', 'KKTP (batas ketuntasan nilai)', 'number', 'Dipakai pada analisis nilai. Nilai di bawah angka ini dianggap belum tuntas.');
+    buatField(d, 'p_pendekatan', 'Pendekatan pembelajaran', 'text', 'Tampil di identitas modul. Sesuaikan dengan kurikulum yang berlaku.');
+
+    buatField($('fAI'), 'p_gemini_model', 'Model Gemini', 'text', 'Ganti jika model ini tidak tersedia untuk kunci kamu.');
+  }
+
+  function isiPengaturan(p) {
+    KUNCI.forEach(function (k) {
+      var e = $('p_' + k); if (!e) return;
+      var v = p.nilai[k] || '';
+      if (k === 'warna_utama' && !/^#[0-9A-Fa-f]{6}$/.test(v)) v = '#1F3864';
+      e.value = v;
+    });
+    var prev = $('logoPrev'); prev.textContent = '';
+    if (p.logo) { var im = document.createElement('img'); im.alt = 'Logo sekolah'; im.src = p.logo; prev.appendChild(im); $('logoHapus').hidden = false; }
+    else { prev.textContent = 'Belum ada logo'; $('logoHapus').hidden = true; }
+    setAvatar(p.nilai.guru_nama);
+    $('aiStatus').textContent = p.punyaAI ? 'Status: kunci tersimpan.' : 'Status: belum ada kunci.';
+  }
+
+  function muatPengaturan() { panggil('getPengaturan', [], isiPengaturan); }
+
+  $('simpanPeng').addEventListener('click', function () {
+    var n = {}; KUNCI.forEach(function (k) { var e = $('p_' + k); if (e) n[k] = e.value; });
+    $('simpanPeng').disabled = true; catat($('pengNote'), 'Menyimpan...');
+    google.script.run
+      .withSuccessHandler(function (p) { $('simpanPeng').disabled = false; isiPengaturan(p); catat($('pengNote'), 'Pengaturan tersimpan.'); muatInit(); })
+      .withFailureHandler(function (e) { $('simpanPeng').disabled = false; catat($('pengNote'), pesanError(e), true); })
+      .simpanPengaturan(n);
+  });
+
+  $('logoPilih').addEventListener('click', function () { $('logoFile').click(); });
+  $('logoFile').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    if (f.size > 3 * 1024 * 1024) { catat($('logoNote'), 'Ukuran logo maksimal 3 MB.', true); return; }
+    catat($('logoNote'), 'Mengunggah logo...');
+    var rd = new FileReader();
+    rd.onload = function () {
+      var b64 = String(rd.result).split(',')[1];
+      google.script.run
+        .withSuccessHandler(function (p) { isiPengaturan(p); catat($('logoNote'), 'Logo tersimpan.'); muatInit(); })
+        .withFailureHandler(function (e) { catat($('logoNote'), pesanError(e), true); })
+        .unggahLogo(b64, f.type, f.name);
+    };
+    rd.readAsDataURL(f);
+    this.value = '';
+  });
+  $('logoHapus').addEventListener('click', function () {
+    panggil('hapusLogo', [], function (p) { isiPengaturan(p); catat($('logoNote'), 'Logo dihapus.'); muatInit(); }, $('logoNote'));
+  });
+
+  $('simpanKey').addEventListener('click', function () {
+    var k = $('apiKey').value.trim();
+    if (!k) { catat($('keyNote'), 'Tempel kunci API terlebih dahulu.', true); return; }
+    // simpan model juga
+    panggil('simpanPengaturan', [{ gemini_model: $('p_gemini_model').value }], function () {
+      panggil('simpanApiKey', [k], function () {
+        $('apiKey').value = ''; catat($('keyNote'), 'Kunci tersimpan.'); muatPengaturan(); muatInit();
+      }, $('keyNote'));
+    }, $('keyNote'));
+  });
+  $('hapusKey').addEventListener('click', function () {
+    panggil('simpanApiKey', [''], function () { catat($('keyNote'), 'Kunci dihapus.'); muatPengaturan(); muatInit(); }, $('keyNote'));
+  });
+
+  $('cekData').addEventListener('click', function () {
+    var box = $('diag'); box.hidden = false; box.textContent = 'Memeriksa...';
+    panggil('diagnosa', [], function (d) {
+      box.textContent = '';
+      box.appendChild(el('b', 'Terhubung ke spreadsheet'));
+      var p = el('p'); var a = el('a', d.nama); a.href = d.url; a.target = '_blank'; a.rel = 'noopener'; p.appendChild(a); box.appendChild(p);
+      box.appendChild(el('b', 'Nama sekolah tersimpan')); box.appendChild(el('p', d.namaSekolah || '(kosong)'));
+      box.appendChild(el('b', 'Alamat tersimpan')); box.appendChild(el('p', d.alamat || '(kosong)'));
+      box.appendChild(el('b', 'Jumlah baris data'));
+      box.appendChild(el('p', d.sheets.map(function (s) { return s.nama + ': ' + (s.baris < 0 ? 'tidak ada' : s.baris); }).join('\n')));
+    }, box);
+  });
+
+
+
+
+  /* ---------- Nilai: impor, analisis, kelola ---------- */
+  var NL = { rows: [], wb: null, tabs: [], sumber: 'file' };
+  function fmt(x) { return (x === null || x === undefined || x === '') ? '-' : String(x).replace('.', ','); }
+  function hurufKolom(i) { var s = ''; i++; while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+
+  function renderNilaiMeta() {
+    isiSelect($('nlTp'), [['', 'Tanpa tujuan pembelajaran']].concat(opsiTP(false)));
+    var kel = DATA.kelas || [];
+    isiSelect($('anKelas'), kel.length ? kel.map(function (k) { return [k, k]; }) : [['', '(belum ada siswa)']]);
+    renderAsesmenCek();
+    renderAsesmenList();
+  }
+  function renderAsesmenCek() {
+    var dicentang = centangId('anAsesmen'), box = $('anAsesmen'), semua = !dicentang.length; box.textContent = '';
+    if (!DATA.asesmen.length) { box.appendChild(el('span', 'Belum ada asesmen. Impor nilai dulu.', 'hint')); return; }
+    DATA.asesmen.forEach(function (a) {
+      var lab = el('label', undefined, 'check');
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = a.id; cb.checked = semua || dicentang.indexOf(a.id) >= 0;
+      lab.appendChild(cb); lab.appendChild(el('span', a.nama + ' (' + a.jenis + ')')); box.appendChild(lab);
+    });
+  }
+  function renderAsesmenList() {
+    var ul = $('asList'); ul.textContent = '';
+    if (!DATA.asesmen.length) { ul.appendChild(el('li', 'Belum ada asesmen.', 'empty')); return; }
+    DATA.asesmen.forEach(function (a) {
+      var li = el('li'); var tx = el('div', undefined, 'txt');
+      tx.appendChild(el('span', a.nama, 't')); tx.appendChild(el('span', a.jenis + ', ' + a.jumlah + ' nilai' + (a.tanggal ? ', ' + a.tanggal : ''), 's'));
+      li.appendChild(tx);
+      var hb = el('button', 'Hapus', 'small danger'); hb.type = 'button';
+      hb.addEventListener('click', function () {
+        if (!hb.classList.contains('sure')) { hb.classList.add('sure'); hb.textContent = 'Yakin hapus?'; setTimeout(function () { hb.classList.remove('sure'); hb.textContent = 'Hapus'; }, 3500); return; }
+        hb.disabled = true;
+        panggil('hapusAsesmen', [a.id], function (x) { DATA.asesmen = x; renderAsesmenCek(); renderAsesmenList(); catat($('asNote'), 'Asesmen dihapus.'); }, $('asNote'));
+      });
+      li.appendChild(hb); ul.appendChild(li);
+    });
+  }
+
+  $('nlSumber').addEventListener('change', function () {
+    NL.sumber = this.value; $('nlFileBox').hidden = NL.sumber !== 'file'; $('nlUrlBox').hidden = NL.sumber !== 'gsheet';
+  });
+
+  function parseCsv(t) {
+    var rows = [], row = [], cur = '', q = false;
+    for (var i = 0; i < t.length; i++) {
+      var ch = t[i];
+      if (q) { if (ch === '"') { if (t[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ',' || ch === ';' || ch === '\t') { row.push(cur); cur = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+      else cur += ch;
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ''; }); });
+  }
+
+  function mulaiPeta(rows, tabs, tab) {
+    NL.rows = rows; NL.tabs = tabs;
+    isiSelect($('nlTab'), tabs.map(function (t) { return [t, t]; })); if (tab) $('nlTab').value = tab;
+    if (!$('nlTanggal').value) $('nlTanggal').value = new Date().toISOString().slice(0, 10);
+    $('nlMap').hidden = false; $('nlHasil').textContent = '';
+    renderPeta(true);
+  }
+
+  $('nlBaca').addEventListener('click', function () {
+    if (NL.sumber === 'gsheet') {
+      var url = $('nlUrl').value.trim();
+      if (!url) { catat($('nlNote'), 'Tempel tautan Google Sheet terlebih dahulu.', true); return; }
+      catat($('nlNote'), 'Membaca Google Sheet...');
+      panggil('bacaGoogleSheet', [url, ''], function (r) { NL.wb = null; catat($('nlNote'), r.rows.length + ' baris terbaca.'); mulaiPeta(r.rows, r.tabs, r.tab); }, $('nlNote'));
+      return;
+    }
+    var f = $('nlFile').files[0];
+    if (!f) { catat($('nlNote'), 'Pilih file terlebih dahulu.', true); return; }
+    var rd = new FileReader();
+    catat($('nlNote'), 'Membaca file...');
+    if (/\.csv$/i.test(f.name)) {
+      rd.onload = function () { NL.wb = null; var rows = parseCsv(String(rd.result)); catat($('nlNote'), rows.length + ' baris terbaca.'); mulaiPeta(rows, ['CSV'], 'CSV'); };
+      rd.readAsText(f);
+    } else {
+      if (typeof XLSX === 'undefined') { catat($('nlNote'), 'Pembaca Excel gagal dimuat. Simpan file sebagai CSV, atau pakai tautan Google Sheet.', true); return; }
+      rd.onload = function () {
+        try {
+          NL.wb = XLSX.read(new Uint8Array(rd.result), { type: 'array' });
+          var rows = bacaTab(NL.wb.SheetNames[0]);
+          catat($('nlNote'), rows.length + ' baris terbaca.'); mulaiPeta(rows, NL.wb.SheetNames, NL.wb.SheetNames[0]);
+        } catch (e) { catat($('nlNote'), 'File tidak dapat dibaca. Pastikan formatnya .xlsx, .xls, atau .csv.', true); }
+      };
+      rd.readAsArrayBuffer(f);
+    }
+  });
+
+  function bacaTab(nama) {
+    var rows = XLSX.utils.sheet_to_json(NL.wb.Sheets[nama], { header: 1, raw: true, defval: '' });
+    return rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ''; }); });
+  }
+
+  $('nlTab').addEventListener('change', function () {
+    var t = this.value;
+    if (NL.wb) { NL.rows = bacaTab(t); renderPeta(true); catat($('nlNote'), NL.rows.length + ' baris terbaca.'); }
+    else if (NL.sumber === 'gsheet') {
+      panggil('bacaGoogleSheet', [$('nlUrl').value.trim(), t], function (r) { NL.rows = r.rows; renderPeta(true); catat($('nlNote'), r.rows.length + ' baris terbaca.'); }, $('nlNote'));
+    }
+  });
+  $('nlHeader').addEventListener('change', function () { renderPeta(true); });
+
+  function labelKolom(i) {
+    var h = $('nlHeader').checked && NL.rows[0] ? String(NL.rows[0][i] === undefined ? '' : NL.rows[0][i]).trim() : '';
+    return h || ('Kolom ' + hurufKolom(i));
+  }
+  function jumlahKolom() { return NL.rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0); }
+
+  function renderPeta(tebak) {
+    var n = jumlahKolom(), opsi = [], i;
+    for (i = 0; i < n; i++) opsi.push([String(i), hurufKolom(i) + ': ' + labelKolom(i)]);
+    var opsiOpsional = [['', '(tidak ada)']].concat(opsi);
+    if (tebak) {
+      isiSelect($('nlColNama'), opsi); isiSelect($('nlColNis'), opsiOpsional); isiSelect($('nlColKelas'), opsiOpsional);
+      var cari = function (re) { for (var k = 0; k < n; k++) if (re.test(labelKolom(k).toLowerCase())) return String(k); return ''; };
+      var cn = cari(/nama/); $('nlColNama').value = cn !== '' ? cn : (n > 1 ? '1' : '0');
+      $('nlColNis').value = cari(/nis|nisn|induk/); $('nlColKelas').value = cari(/kelas|rombel/);
+    }
+    renderKolomNilai(tebak); renderPratinjau();
+  }
+  ['nlColNama', 'nlColNis', 'nlColKelas'].forEach(function (id) { $(id).addEventListener('change', function () { renderKolomNilai(true); }); });
+
+  function barisData() { return NL.rows.slice($('nlHeader').checked ? 1 : 0); }
+
+  function renderKolomNilai(tebak) {
+    var box = $('nlKolom'), n = jumlahKolom(), data = barisData();
+    var dipakai = [$('nlColNama').value, $('nlColNis').value, $('nlColKelas').value];
+    var lama = {}; Array.prototype.forEach.call(box.querySelectorAll('.nlrow'), function (r) { lama[r.getAttribute('data-i')] = { on: r.querySelector('input[type=checkbox]').checked, nama: r.querySelector('input[type=text]').value, jenis: r.querySelector('select').value }; });
+    box.textContent = '';
+    for (var i = 0; i < n; i++) {
+      if (dipakai.indexOf(String(i)) >= 0) continue;
+      var isi = data.map(function (r) { return r[i]; }).filter(function (c) { return String(c).trim() !== ''; });
+      var angka = isi.filter(function (c) { return toAngka(c) !== null; }).length;
+      var otomatis = isi.length > 0 && angka / isi.length >= 0.5 && !kolomUrut(i, isi);
+      var s = lama[String(i)];
+      var row = el('div', undefined, 'nlrow'); row.setAttribute('data-i', String(i));
+      row.style.cssText = 'display:grid;grid-template-columns:auto 1fr 150px;gap:8px;align-items:center;margin-top:6px';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.style.cssText = 'width:20px;height:20px;accent-color:#2D5D9F'; cb.checked = s ? s.on : otomatis;
+      cb.setAttribute('aria-label', 'Impor ' + labelKolom(i));
+      var nm = document.createElement('input'); nm.type = 'text'; nm.value = s ? s.nama : labelKolom(i);
+      nm.setAttribute('aria-label', 'Nama asesmen untuk ' + labelKolom(i));
+      var js = document.createElement('select'); js.setAttribute('aria-label', 'Jenis asesmen');
+      ['Formatif', 'Sumatif', 'Praktik', 'Projek', 'Sumatif Tengah Semester', 'Sumatif Akhir Semester'].forEach(function (j) { var o = el('option', j); o.value = j; js.appendChild(o); });
+      if (s) js.value = s.jenis;
+      row.appendChild(cb); row.appendChild(nm); row.appendChild(js); box.appendChild(row);
+    }
+    if (!box.children.length) box.appendChild(el('span', 'Tidak ada kolom lain untuk diimpor.', 'hint'));
+  }
+
+  // Kolom nomor urut atau identitas bukan kolom nilai.
+  function kolomUrut(i, isi) {
+    if (/^(no\.?|nomor|urut|no\.? ?urut|absen|no\.? ?absen|nis|nisn)$/i.test(labelKolom(i).trim())) return true;
+    var angka = isi.map(Number);
+    if (angka.some(isNaN) || angka.length < 3) return false;
+    for (var k = 0; k < angka.length; k++) if (angka[k] !== k + 1) return false;
+    return true;
+  }
+
+  function toAngka(v) {
+    if (typeof v === 'number') return (isFinite(v) && v >= 0 && v <= 100) ? v : null;
+    var t = String(v).trim().replace(',', '.');
+    if (!/^\d+(\.\d+)?$/.test(t)) return null;
+    var x = parseFloat(t); return x <= 100 ? x : null;
+  }
+
+  function renderPratinjau() {
+    var t = $('nlPrev'); t.textContent = '';
+    var n = Math.min(jumlahKolom(), 10), baris = NL.rows.slice(0, 6);
+    var thead = el('thead'), tr = el('tr');
+    for (var i = 0; i < n; i++) tr.appendChild(el('th', hurufKolom(i)));
+    thead.appendChild(tr); t.appendChild(thead);
+    var tb = el('tbody');
+    baris.forEach(function (r) { var x = el('tr'); for (var i = 0; i < n; i++) x.appendChild(el('td', r[i] === undefined ? '' : String(r[i]))); tb.appendChild(x); });
+    t.appendChild(tb);
+  }
+
+  $('nlImpor').addEventListener('click', function () {
+    var cn = parseInt($('nlColNama').value, 10);
+    if (isNaN(cn)) { catat($('nlHasil'), 'Pilih kolom nama siswa.', true); return; }
+    var kolom = [];
+    Array.prototype.forEach.call($('nlKolom').querySelectorAll('.nlrow'), function (r) {
+      if (r.querySelector('input[type=checkbox]').checked) kolom.push({ i: parseInt(r.getAttribute('data-i'), 10), nama: r.querySelector('input[type=text]').value.trim(), jenis: r.querySelector('select').value });
+    });
+    if (!kolom.length) { catat($('nlHasil'), 'Centang minimal satu kolom nilai.', true); return; }
+    var nm = {}; for (var a = 0; a < kolom.length; a++) { var k = kolom[a].nama.toLowerCase(); if (!k) { catat($('nlHasil'), 'Nama asesmen tidak boleh kosong.', true); return; } if (nm[k]) { catat($('nlHasil'), 'Nama asesmen harus berbeda: "' + kolom[a].nama + '".', true); return; } nm[k] = 1; }
+    var ci = $('nlColNis').value === '' ? -1 : parseInt($('nlColNis').value, 10), ck = $('nlColKelas').value === '' ? -1 : parseInt($('nlColKelas').value, 10);
+    if (ck < 0 && !$('nlKelas').value.trim()) { catat($('nlHasil'), 'Isi kelas, atau pilih kolom kelas.', true); $('nlKelas').focus(); return; }
+    var siswa = barisData().map(function (r) {
+      return { nama: String(r[cn] === undefined ? '' : r[cn]).trim(), nis: ci >= 0 ? String(r[ci] === undefined ? '' : r[ci]).trim() : '', kelas: ck >= 0 ? String(r[ck] === undefined ? '' : r[ck]).trim() : '',
+        nilai: kolom.map(function (c) { return r[c.i] === undefined ? '' : r[c.i]; }) };
+    }).filter(function (s) { return s.nama; });
+    if (!siswa.length) { catat($('nlHasil'), 'Tidak ada baris dengan nama siswa.', true); return; }
+    $('nlImpor').disabled = true; catat($('nlHasil'), 'Mengimpor ' + siswa.length + ' siswa...');
+    google.script.run
+      .withSuccessHandler(function (r) {
+        $('nlImpor').disabled = false;
+        var m = r.siswaBaru + ' siswa baru, ' + r.siswaDiperbarui + ' diperbarui; ' + r.asesmenBaru + ' asesmen baru, ' + r.asesmenDiperbarui + ' diperbarui; ' + r.nilaiMasuk + ' nilai masuk.';
+        if (r.tidakValid) m += ' ' + r.tidakValid + ' sel dilewati karena bukan angka 0 sampai 100.';
+        catat($('nlHasil'), m); muatInit();
+      })
+      .withFailureHandler(function (e) { $('nlImpor').disabled = false; catat($('nlHasil'), pesanError(e), true); })
+      .imporNilai({ siswa: siswa, asesmen: kolom.map(function (c) { return { nama: c.nama, jenis: c.jenis }; }), kelasDefault: $('nlKelas').value.trim(), tanggal: $('nlTanggal').value.trim(), tpId: $('nlTp').value });
+  });
+
+  function argAnalisis() { return { kelas: $('anKelas').value, asesmenIds: centangId('anAsesmen') }; }
+
+  $('anTampil').addEventListener('click', function () {
+    if (!DATA.asesmen.length) { catat($('anNote'), 'Impor nilai terlebih dahulu.', true); return; }
+    $('anTampil').disabled = true; catat($('anNote'), 'Menghitung...');
+    google.script.run
+      .withSuccessHandler(function (r) { $('anTampil').disabled = false; catat($('anNote'), ''); tampilAnalisis(r); })
+      .withFailureHandler(function (e) { $('anTampil').disabled = false; catat($('anNote'), pesanError(e), true); })
+      .analisisNilai(argAnalisis());
+  });
+
+  $('anLaporan').addEventListener('click', function () {
+    $('anRes').classList.remove('on'); catat($('anNote'), '');
+    $('anLaporan').disabled = true; $('anScrub').classList.add('on');
+    function beres() { $('anLaporan').disabled = false; $('anScrub').classList.remove('on'); }
+    google.script.run
+      .withSuccessHandler(function (r) { beres(); tampilDok($('anRes'), 'Laporan siap', r); panggil('getRiwayat', [], renderRiwayat); })
+      .withFailureHandler(function (e) { beres(); catat($('anNote'), pesanError(e), true); })
+      .buatLaporanNilai(argAnalisis());
+  });
+
+  function tampilAnalisis(r) {
+    var box = $('anHasil'); box.textContent = '';
+    if (!r.asesmen.length) { box.appendChild(el('p', 'Belum ada nilai untuk pilihan ini.', 'empty')); return; }
+    var kt = el('div', undefined, 'kartu');
+    kt.appendChild(el('h4', r.kelas + ': ' + r.jumlahSiswa + ' siswa'));
+    kt.appendChild(el('p', 'Rata-rata kelas ' + fmt(r.rataKelas) + '. KKTP ' + fmt(r.kktp) + '. Remedial ' + r.remedial + ' siswa, pengayaan ' + r.pengayaan + ' siswa.', 'm'));
+    box.appendChild(kt);
+    r.asesmen.forEach(function (a) {
+      var c = el('div', undefined, 'kartu');
+      c.appendChild(el('h4', a.nama + ' (' + a.jenis + ')'));
+      c.appendChild(el('p', 'Rata-rata ' + fmt(a.rata) + ' | median ' + fmt(a.median) + ' | terendah ' + fmt(a.min) + ' | tertinggi ' + fmt(a.maks), 'm'));
+      var bar = el('div', undefined, 'bar'); var fill = document.createElement('i'); fill.style.width = a.persenTuntas + '%'; bar.appendChild(fill); c.appendChild(bar);
+      c.appendChild(el('p', a.tuntas + ' dari ' + a.n + ' siswa tuntas (' + a.persenTuntas + '%)', 'm'));
+      var bins = el('div', undefined, 'bins'), mx = Math.max.apply(null, a.bin.concat([1]));
+      ['<60', '60-69', '70-79', '80-89', '90-100'].forEach(function (lb, i) {
+        var d = el('div'); var col = el('div', undefined, 'col'); var ii = document.createElement('i'); ii.style.height = Math.round(a.bin[i] * 100 / mx) + '%'; col.appendChild(ii);
+        d.appendChild(col); d.appendChild(el('b', String(a.bin[i]))); d.appendChild(document.createTextNode(lb)); bins.appendChild(d);
+      });
+      c.appendChild(bins); box.appendChild(c);
+    });
+    var ul = el('ul', undefined, 'ring'); r.narasi.forEach(function (t) { ul.appendChild(el('li', t)); });
+    box.appendChild(el('h2', 'Interpretasi', 'sec')); box.lastChild.style.marginTop = '18px'; box.appendChild(ul);
+
+    box.appendChild(el('h2', 'Rekap nilai siswa', 'sec')); box.lastChild.style.marginTop = '18px';
+    var wrap = el('div', undefined, 'tblwrap'), t = el('table', undefined, 'tbl'), thead = el('thead'), hr = el('tr');
+    ['No', 'Nama'].concat(r.asesmen.map(function (a) { return a.nama; })).concat(['Rata-rata', 'Status']).forEach(function (h, i) { hr.appendChild(el('th', h, i > 1 && h !== 'Status' ? 'n' : '')); });
+    thead.appendChild(hr); t.appendChild(thead);
+    var tb = el('tbody');
+    r.siswa.forEach(function (s) {
+      var tr = el('tr'); tr.appendChild(el('td', String(s.peringkat), 'n')); tr.appendChild(el('td', s.nama, 'nm'));
+      r.asesmen.forEach(function (a) { tr.appendChild(el('td', fmt(s.nilai[a.id]), 'n')); });
+      tr.appendChild(el('td', fmt(s.rata), 'n')); tr.appendChild(el('td', s.status)); tb.appendChild(tr);
+    });
+    t.appendChild(tb); wrap.appendChild(t); box.appendChild(wrap);
+  }
+
+  $('hapusSemua').addEventListener('click', function () {
+    var b = this;
+    if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Yakin? Semua data siswa dan nilai akan hilang'; setTimeout(function () { b.classList.remove('sure'); b.textContent = 'Hapus semua data siswa dan nilai'; }, 4000); return; }
+    b.disabled = true;
+    panggil('hapusSemuaDataSiswa', [], function () { b.disabled = false; b.classList.remove('sure'); b.textContent = 'Hapus semua data siswa dan nilai'; catat($('hsNote'), 'Semua data siswa dan nilai dihapus.'); $('anHasil').textContent = ''; muatInit(); if (ED.siswa) ED.siswa.muat(); }, $('hsNote'));
+  });
+
+
+  /* ---------- Kerangka: menu, header, beranda, wizard ---------- */
+  var LABEL_RING = { ringData: 'Kelengkapan data', ringWiz: 'Progres pembuatan modul' };
+  function setRing(id, pct) {
+    var svg = $(id), keliling = 314.16;
+    svg.querySelector('.fg').setAttribute('stroke-dashoffset', String(keliling * (1 - pct / 100)));
+    svg.querySelector('text').textContent = pct + '%';
+    svg.setAttribute('aria-label', LABEL_RING[id] + ' ' + pct + ' persen');
+  }
+
+  function setAvatar(nama) {
+    var t = String(nama || '').trim();
+    $('avInisial').textContent = t ? t.split(/\s+/).slice(0, 2).map(function (x) { return x.charAt(0).toUpperCase(); }).join('') : 'G';
+    $('avatar').title = t ? t + ' (buka pengaturan)' : 'Buka pengaturan';
+  }
+
+  function renderBeranda(d) {
+    var n = d.peringatan ? d.peringatan.length : 0;
+    var pct = Math.max(0, Math.min(100, Math.round((5 - n) / 5 * 100)));
+    setRing('ringData', pct);
+    $('dataLabel').textContent = n ? n + ' hal perlu dilengkapi' : 'Semua data sudah lengkap';
+    $('statTp').textContent = d.tps.length; $('statGambar').textContent = (d.gambar || []).length; $('statAses').textContent = (d.asesmen || []).length;
+    var b = $('badge'); b.textContent = n; b.hidden = !n;
+    $('bell').setAttribute('aria-label', n ? n + ' hal perlu dilengkapi' : 'Semua data sudah lengkap');
+  }
+
+  $('hamb').addEventListener('click', function () { bukaMenu(!$('side').classList.contains('open')); });
+  $('scrim').addEventListener('click', function () { bukaMenu(false); $('hamb').focus(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('side').classList.contains('open')) { bukaMenu(false); $('hamb').focus(); } });
+  window.addEventListener('resize', function () { if (window.innerWidth > 900 && $('side').classList.contains('open')) bukaMenu(false); });
+  $('avatar').addEventListener('click', function () { bukaTab('pengaturan'); });
+  $('bell').addEventListener('click', function () {
+    bukaTab('beranda');
+    if (!$('warn').hidden) $('warn').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (b) {
+    b.addEventListener('click', function () { bukaTab(b.getAttribute('data-go')); });
+  });
+
+  var LANGKAH = 1, NAMA_LANGKAH = ['Informasi Pembelajaran', 'Waktu dan Pola', 'Profil dan Lampiran', 'Hasil Modul'];
+  function keLangkah(n) {
+    LANGKAH = n;
+    for (var i = 1; i <= 4; i++) $('w' + i).hidden = (i !== n);
+    Array.prototype.forEach.call(document.querySelectorAll('.stp'), function (s) {
+      var k = parseInt(s.getAttribute('data-n'), 10), btn = s.querySelector('button');
+      s.classList.toggle('on', k === n); s.classList.toggle('done', k < n);
+      if (k === n) btn.setAttribute('aria-current', 'step'); else btn.removeAttribute('aria-current');
+    });
+    $('langkahNama').textContent = NAMA_LANGKAH[n - 1];
+    $('stepNow').textContent = 'Langkah ' + n + ' dari 4: ' + NAMA_LANGKAH[n - 1];
+    setRing('ringWiz', n === 4 ? 90 : n * 25);
+    if (n === 4) isiRingkas();
+  }
+  function lanjut(dari, ke) {
+    if (dari === 1) {
+      if (!tpTerpilih()) { catat($('w1Note'), 'Pilih tujuan pembelajaran terlebih dahulu.', true); return; }
+      if (!$('topik').value.trim()) { catat($('w1Note'), 'Isi topik modul.', true); $('topik').focus(); return; }
+      catat($('w1Note'), '');
+    }
+    if (dari === 2) {
+      if (!(parseInt($('jpTotal').value, 10) >= 1) || !(parseInt($('jpPer').value, 10) >= 1)) { catat($('w2Note'), 'Isi total JP dan JP per pertemuan dengan angka minimal 1.', true); return; }
+      catat($('w2Note'), '');
+    }
+    keLangkah(ke);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-next]'), function (b) {
+    b.addEventListener('click', function () { lanjut(LANGKAH, parseInt(b.getAttribute('data-next'), 10)); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-prev]'), function (b) {
+    b.addEventListener('click', function () { keLangkah(parseInt(b.getAttribute('data-prev'), 10)); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.stp .dot'), function (b) {
+    b.addEventListener('click', function () { var k = parseInt(b.parentNode.getAttribute('data-n'), 10); if (k < LANGKAH) keLangkah(k); });
+  });
+  $('baru').addEventListener('click', function () { $('res').classList.remove('on'); $('err').classList.remove('on'); keLangkah(1); });
+
+  function isiRingkas() {
+    var t = tpTerpilih(), dl = $('ringkas'); dl.textContent = '';
+    var profil = Array.prototype.slice.call(document.querySelectorAll('#profil input:checked')).map(function (c) { return c.value; });
+    var gambar = centangId('mdGambar').length;
+    var jp = parseInt($('jpTotal').value, 10) || 0, per = parseInt($('jpPer').value, 10) || 1;
+    [['Tujuan pembelajaran', t ? 'Fase ' + t.fase + ', Kelas ' + t.kelas : '-'],
+     ['Topik', $('topik').value.trim() || '-'],
+     ['Software', $('software').value.trim() || '-'],
+     ['Waktu', jp + ' JP, ' + Math.ceil(jp / per) + ' pertemuan'],
+     ['Pola', $('model').options[$('model').selectedIndex].text],
+     ['Profil lulusan', profil.length ? profil.join(', ') : '-'],
+     ['Gambar referensi', gambar ? gambar + ' gambar' : 'Tidak ada'],
+     ['Narasi', ($('ai').checked && !$('ai').disabled) ? 'Dibantu AI' : 'Generator offline']
+    ].forEach(function (b) { dl.appendChild(el('dt', b[0])); dl.appendChild(el('dd', b[1])); });
+  }
+
+
+  /* ---------- Pustaka gambar ---------- */
+  function centangId(wadah) {
+    return Array.prototype.slice.call(document.querySelectorAll('#' + wadah + ' input:checked')).map(function (c) { return c.value; });
+  }
+
+  function renderGambar(list) {
+    DATA.gambar = list || [];
+    ['mdGambar', 'lkGambar', 'baGambar'].forEach(function (w) {
+      var dicentang = centangId(w), box = $(w); box.textContent = '';
+      if (!DATA.gambar.length) { box.appendChild(el('span', 'Belum ada gambar di pustaka.', 'hint')); return; }
+      DATA.gambar.forEach(function (g) {
+        var lab = el('label', undefined, 'check');
+        var cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = g.id; cb.checked = dicentang.indexOf(String(g.id)) >= 0;
+        lab.appendChild(cb); lab.appendChild(el('span', g.judul)); box.appendChild(lab);
+      });
+    });
+    var ul = $('gmList'); ul.textContent = '';
+    if (!DATA.gambar.length) { ul.appendChild(el('li', 'Belum ada gambar.', 'empty')); return; }
+    DATA.gambar.forEach(function (g) {
+      var li = el('li'); var tx = el('div', undefined, 'txt');
+      tx.appendChild(el('span', g.judul, 't'));
+      if (g.keterangan) tx.appendChild(el('span', g.keterangan, 's'));
+      var prev = document.createElement('img'); prev.className = 'gprev'; prev.alt = g.judul; prev.hidden = true; tx.appendChild(prev);
+      li.appendChild(tx);
+      var bt = el('div', undefined, 'btns');
+      var lihat = el('button', 'Lihat', 'small'); lihat.type = 'button';
+      lihat.addEventListener('click', function () {
+        if (!prev.hidden) { prev.hidden = true; lihat.textContent = 'Lihat'; return; }
+        if (prev.src) { prev.hidden = false; lihat.textContent = 'Tutup'; return; }
+        lihat.disabled = true;
+        panggil('ambilGambar', [g.id], function (u) { prev.src = u; prev.hidden = false; lihat.disabled = false; lihat.textContent = 'Tutup'; }, $('gmNote'));
+      });
+      var hapus = el('button', 'Hapus', 'small danger'); hapus.type = 'button';
+      hapus.addEventListener('click', function () {
+        if (!hapus.classList.contains('sure')) { hapus.classList.add('sure'); hapus.textContent = 'Yakin hapus?'; setTimeout(function () { hapus.classList.remove('sure'); hapus.textContent = 'Hapus'; }, 3500); return; }
+        hapus.disabled = true;
+        panggil('hapusGambar', [g._row], function (x) { renderGambar(x); catat($('gmNote'), 'Gambar dihapus.'); }, $('gmNote'));
+      });
+      bt.appendChild(lihat); bt.appendChild(hapus); li.appendChild(bt); ul.appendChild(li);
+    });
+  }
+
+  // Perkecil gambar di browser agar unggahan ringan.
+  function perkecil(file, maks, cb) {
+    if (file.type === 'image/gif') {
+      var r0 = new FileReader(); r0.onload = function () { cb(String(r0.result).split(',')[1], 'image/gif'); }; r0.readAsDataURL(file); return;
+    }
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () {
+      var s = Math.min(1, maks / Math.max(img.width, img.height));
+      var c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      var g = c.getContext('2d'), png = file.type === 'image/png';
+      if (!png) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
+      g.drawImage(img, 0, 0, c.width, c.height);
+      var mime = png ? 'image/png' : 'image/jpeg';
+      var data = c.toDataURL(mime, 0.88); URL.revokeObjectURL(url);
+      cb(data.split(',')[1], mime);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); cb(null); };
+    img.src = url;
+  }
+
+  $('gmUnggah').addEventListener('click', function () {
+    if (!$('gmJudul').value.trim()) { catat($('gmNote'), 'Isi judul gambar terlebih dahulu.', true); $('gmJudul').focus(); return; }
+    $('gmFile').click();
+  });
+  $('gmFile').addEventListener('change', function () {
+    var f = this.files[0]; this.value = ''; if (!f) return;
+    if (f.size > 12 * 1024 * 1024) { catat($('gmNote'), 'File terlalu besar (maksimal 12 MB).', true); return; }
+    catat($('gmNote'), 'Memproses gambar...');
+    perkecil(f, 1400, function (b64, mime) {
+      if (!b64) { catat($('gmNote'), 'Gambar tidak dapat dibaca.', true); return; }
+      if (b64.length * 0.75 > 3 * 1024 * 1024) { catat($('gmNote'), 'Gambar masih lebih dari 3 MB. Pakai gambar yang lebih kecil.', true); return; }
+      catat($('gmNote'), 'Mengunggah...');
+      panggil('unggahGambar', [b64, mime, $('gmJudul').value, $('gmKet').value], function (x) {
+        renderGambar(x); $('gmJudul').value = ''; $('gmKet').value = ''; catat($('gmNote'), 'Gambar tersimpan.');
+      }, $('gmNote'));
+    });
+  });
+
+  /* ---------- ATP dan LKPD ---------- */
+  function tampilDok(box, judul, r) {
+    box.textContent = '';
+    box.appendChild(el('h3', judul)); box.appendChild(el('p', r.nama, 'meta'));
+    var l = el('div', undefined, 'links');
+    [['Word (.docx)', r.docxUrl], ['PDF', r.pdfUrl], ['Google Docs', r.docUrl]].forEach(function (y) {
+      var a = el('a', y[0], 'btn'); a.href = y[1]; a.target = '_blank'; a.rel = 'noopener'; l.appendChild(a);
+    });
+    box.appendChild(l);
+    if (r.catatan) { var cat = el('p', r.catatan, 'meta'); cat.style.margin = '12px 0 0'; box.appendChild(cat); }
+    box.classList.add('on');
+  }
+  function jalankan(o) {
+    $(o.err).classList.remove('on'); $(o.res).classList.remove('on');
+    $(o.btn).disabled = true; $(o.btn).textContent = 'Sedang membuat...'; $(o.scrub).classList.add('on');
+    function beres() { $(o.btn).disabled = false; $(o.btn).textContent = o.label; $(o.scrub).classList.remove('on'); }
+    google.script.run
+      .withSuccessHandler(function (r) { beres(); tampilDok($(o.res), o.judul, r); panggil('getRiwayat', [], renderRiwayat); })
+      .withFailureHandler(function (e) { beres(); $(o.err).textContent = pesanError(e); $(o.err).classList.add('on'); })
+      [o.fn](o.arg);
+  }
+
+  $('atBuat').addEventListener('click', function () {
+    jalankan({ btn: 'atBuat', label: 'Buat ATP', scrub: 'atScrub', err: 'atErr', res: 'atRes', judul: 'ATP siap', fn: 'generateATP', arg: { fase: $('atFase').value, kelas: $('atKelas').value } });
+  });
+  $('lkTp').addEventListener('change', lkIsiTopik);
+  $('baTp').addEventListener('change', baIsiTopik);
+  $('baBuat').addEventListener('click', function () {
+    jalankan({ btn: 'baBuat', label: 'Buat bahan ajar', scrub: 'baScrub', err: 'baErr', res: 'baRes', judul: 'Bahan ajar siap', fn: 'generateBahanAjar',
+      arg: { tpId: $('baTp').value, topik: $('baTopik').value, software: $('baSoftware').value, kedalaman: $('baDalam').value, gambarIds: centangId('baGambar'), pakaiAI: $('baAI').checked && !$('baAI').disabled } });
+  });
+  $('lkBuat').addEventListener('click', function () {
+    jalankan({ btn: 'lkBuat', label: 'Buat LKPD', scrub: 'lkScrub', err: 'lkErr', res: 'lkRes', judul: 'LKPD siap', fn: 'generateLKPD',
+      arg: { tpId: $('lkTp').value, topik: $('lkTopik').value, software: $('lkSoftware').value, bentuk: $('lkBentuk').value, waktu: $('lkWaktu').value, gambarIds: centangId('lkGambar') } });
+  });
+
+  /* ---------- Soal: paket, draf ---------- */
+  function perbaruiHitung() {
+    if (!DATA) return;
+    panggil('ringkasanBank', [$('pkTp').value], function (c) {
+      JENIS.forEach(function (j) { $('cnt_' + j[0]).textContent = 'Tersedia: ' + c[j[0]]; });
+    });
+  }
+  $('pkTp').addEventListener('change', perbaruiHitung);
+  $('dfTp').addEventListener('change', dfIsiTopik);
+
+  $('pkBuat').addEventListener('click', function () {
+    var f = { tpId: $('pkTp').value, jenisAsesmen: $('pkAsesmen').value, waktu: $('pkWaktu').value,
+      jumlah: { pg: $('pkPg').value, uraian: $('pkUraian').value, praktik: $('pkPraktik').value, projek: $('pkProjek').value } };
+    $('pkErr').classList.remove('on'); $('pkRes').classList.remove('on');
+    $('pkBuat').disabled = true; $('pkBuat').textContent = 'Sedang membuat...'; $('pkScrub').classList.add('on');
+    function beres() { $('pkBuat').disabled = false; $('pkBuat').textContent = 'Buat naskah soal dan kisi-kisi'; $('pkScrub').classList.remove('on'); }
+    google.script.run
+      .withSuccessHandler(function (r) { beres(); tampilPaket(r); panggil('getRiwayat', [], renderRiwayat); })
+      .withFailureHandler(function (e) { beres(); $('pkErr').textContent = pesanError(e); $('pkErr').classList.add('on'); })
+      .buatPaketSoal(f);
+  });
+
+  function tampilPaket(r) {
+    var box = $('pkRes'); box.textContent = '';
+    box.appendChild(el('h3', r.jumlahSoal + ' soal, skor maksimal ' + r.skorTotal));
+    box.appendChild(el('p', 'Dua dokumen sudah tersimpan di Drive kamu.', 'meta'));
+    [['Naskah soal (untuk siswa)', r.naskah], ['Kisi-kisi dan pedoman penilaian (untuk guru)', r.kunci]].forEach(function (x) {
+      var w = el('div', undefined, 'paket'); w.appendChild(el('h4', x[0]));
+      var l = el('div', undefined, 'links');
+      [['Word (.docx)', x[1].docxUrl], ['PDF', x[1].pdfUrl], ['Google Docs', x[1].docUrl]].forEach(function (y) {
+        var a = el('a', y[0], 'btn'); a.href = y[1]; a.target = '_blank'; a.rel = 'noopener'; l.appendChild(a);
+      });
+      w.appendChild(l); box.appendChild(w);
+    });
+    if (r.peringatan && r.peringatan.length) {
+      var ul = el('ul', undefined, 'w'); r.peringatan.forEach(function (t) { ul.appendChild(el('li', t)); }); box.appendChild(ul);
+    }
+    box.classList.add('on');
+  }
+
+  var DRAF = [];
+  $('dfBuat').addEventListener('click', function () {
+    var o = { tpId: $('dfTp').value, topik: $('dfTopik').value, software: $('dfSoftware').value, jenis: $('dfJenis').value,
+      level: $('dfLevel').value, jumlah: $('dfJumlah').value, pakaiAI: $('dfAI').checked && !$('dfAI').disabled };
+    $('dfBuat').disabled = true; catat($('dfNote'), o.pakaiAI ? 'Membuat draf dengan AI...' : 'Membuat draf...');
+    google.script.run
+      .withSuccessHandler(function (r) {
+        $('dfBuat').disabled = false; DRAF = r.draf; renderDraf();
+        var m = r.draf.length + ' draf dibuat' + (r.ai ? ' dengan AI.' : ' dari template offline.');
+        if (r.aiGagal) m += ' AI tidak menjawab, dipakai template offline.';
+        catat($('dfNote'), m + ' Periksa dan sunting sebelum disimpan.');
+      })
+      .withFailureHandler(function (e) { $('dfBuat').disabled = false; catat($('dfNote'), pesanError(e), true); })
+      .buatDraftSoal(o);
+  });
+
+  function renderDraf() {
+    var box = $('dfList'); box.textContent = '';
+    $('dfAksi').hidden = !DRAF.length;
+    DRAF.forEach(function (d, i) {
+      d._pilih = true;
+      var c = el('div', undefined, 'draf');
+      var top = el('div', undefined, 'top');
+      var lab = el('label'); var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = true;
+      cb.addEventListener('change', function () { d._pilih = cb.checked; });
+      lab.appendChild(cb); lab.appendChild(el('span', 'Simpan draf ' + (i + 1)));
+      top.appendChild(lab); top.appendChild(el('span', d.level)); c.appendChild(top);
+      var ta = document.createElement('textarea'); ta.value = d.soal; ta.setAttribute('aria-label', 'Teks soal ' + (i + 1));
+      ta.addEventListener('input', function () { d.soal = ta.value; }); c.appendChild(ta);
+      if (d.jenis === 'pg') {
+        var t = ['A. ' + d.a, 'B. ' + d.b, 'C. ' + d.c, 'D. ' + d.d]; if (d.e) t.push('E. ' + d.e); t.push('Kunci: ' + d.kunci);
+        c.appendChild(el('div', t.join('\n'), 'opsi'));
+      }
+      var tp = document.createElement('textarea'); tp.value = d.pedoman; tp.setAttribute('aria-label', 'Pedoman soal ' + (i + 1));
+      tp.addEventListener('input', function () { d.pedoman = tp.value; }); c.appendChild(tp);
+      box.appendChild(c);
+    });
+  }
+
+  $('dfSimpan').addEventListener('click', function () {
+    var pilih = DRAF.filter(function (d) { return d._pilih; }).map(function (d) { var x = {}; Object.keys(d).forEach(function (k) { if (k !== '_pilih') x[k] = d[k]; }); return x; });
+    if (!pilih.length) { catat($('dfNote'), 'Pilih minimal satu draf.', true); return; }
+    $('dfSimpan').disabled = true;
+    google.script.run
+      .withSuccessHandler(function (n) {
+        $('dfSimpan').disabled = false; DRAF = []; renderDraf();
+        catat($('dfNote'), n + ' soal tersimpan ke bank.'); ED.soal.muat(); perbaruiHitung();
+      })
+      .withFailureHandler(function (e) { $('dfSimpan').disabled = false; catat($('dfNote'), pesanError(e), true); })
+      .simpanDraftSoal(pilih);
+  });
+
+  /* ---------- Editor data generik ---------- */
+  // cfg: sheet, root, judulForm, fields[{k,label,tipe,opsi,hint,default}], judul(row), sub(row), saring{k,label}
+  function Editor(cfg) {
+    var rows = [], editRow = null, self = this;
+    var root = $(cfg.root);
+    var filterSel = null;
+    var info = el('p', '', 'note'); info.setAttribute('aria-live', 'polite');
+    var list = el('ul', undefined, 'items');
+    var box = el('div', undefined, 'formBox');
+    var h3 = el('h3', cfg.judulForm); box.appendChild(h3);
+    var inputs = {};
+
+    cfg.fields.forEach(function (f) {
+      var id = 'f_' + cfg.root + '_' + f.k;
+      var l = el('label', f.label); l.setAttribute('for', id); box.appendChild(l);
+      var i;
+      if (f.tipe === 'textarea') { i = document.createElement('textarea'); }
+      else if (f.tipe === 'select') {
+        i = document.createElement('select');
+        f.opsi.forEach(function (o) { var op = el('option', o[1]); op.value = o[0]; i.appendChild(op); });
+      } else { i = document.createElement('input'); i.type = f.tipe || 'text'; i.autocomplete = 'off'; if (f.datalist) { i.setAttribute('list', id + '_dl'); } }
+      i.id = id; box.appendChild(i); inputs[f.k] = i;
+      if (f.datalist) { var dl = document.createElement('datalist'); dl.id = id + '_dl'; box.appendChild(dl); f._dl = dl; }
+      if (f.hint) box.appendChild(el('span', f.hint, 'hint'));
+    });
+
+    var acts = el('div', undefined, 'actions');
+    var simpan = el('button', 'Simpan', 'primary'); simpan.type = 'button';
+    var batal = el('button', 'Batal'); batal.type = 'button'; batal.hidden = true;
+    acts.appendChild(simpan); acts.appendChild(batal); box.appendChild(acts);
+
+    if (cfg.saring) {
+      var lf = el('label', cfg.saring.label); lf.setAttribute('for', 'flt_' + cfg.root); root.appendChild(lf);
+      filterSel = document.createElement('select'); filterSel.id = 'flt_' + cfg.root; root.appendChild(filterSel);
+      filterSel.addEventListener('change', render);
+    }
+    root.appendChild(list); root.appendChild(info); root.appendChild(box);
+
+    function reset() {
+      editRow = null; h3.textContent = cfg.judulForm; batal.hidden = true;
+      cfg.fields.forEach(function (f) { inputs[f.k].value = f.default !== undefined ? f.default : (f.tipe === 'select' ? f.opsi[0][0] : ''); });
+    }
+    function isiFilter() {
+      if (!filterSel) return;
+      var lama = filterSel.value;
+      var kunci = [];
+      if (cfg.saring.tetap) kunci = cfg.saring.tetap.slice();
+      else { rows.forEach(function (r) { if (kunci.indexOf(r[cfg.saring.k]) < 0) kunci.push(r[cfg.saring.k]); }); kunci.sort(); }
+      filterSel.textContent = '';
+      if (cfg.saring.semua) { var o0 = el('option', 'Semua'); o0.value = ''; filterSel.appendChild(o0); }
+      kunci.forEach(function (k) { var o = el('option', cfg.saring.teks ? cfg.saring.teks(k) : k); o.value = k; filterSel.appendChild(o); });
+      if (lama && kunci.indexOf(lama) >= 0) filterSel.value = lama;
+      cfg.fields.forEach(function (f) { if (f._dl) { f._dl.textContent = ''; kunci.forEach(function (k) { var o = document.createElement('option'); o.value = k; f._dl.appendChild(o); }); } });
+    }
+    function render() {
+      list.textContent = '';
+      var tampil = rows.filter(function (r) { return !filterSel || !filterSel.value || r[cfg.saring.k] === filterSel.value; });
+      if (!tampil.length) list.appendChild(el('li', 'Belum ada data. Tambahkan lewat form di bawah.', 'empty'));
+      tampil.forEach(function (r) {
+        var li = el('li'); var tx = el('div', undefined, 'txt');
+        tx.appendChild(el('span', cfg.judul(r), 't'));
+        var sub = cfg.sub ? cfg.sub(r) : ''; if (sub) tx.appendChild(el('span', sub, 's'));
+        li.appendChild(tx);
+        var bt = el('div', undefined, 'btns');
+        var ub = el('button', 'Ubah', 'small'); ub.type = 'button';
+        ub.addEventListener('click', function () {
+          editRow = r._row; h3.textContent = 'Ubah data'; batal.hidden = false;
+          cfg.fields.forEach(function (f) { inputs[f.k].value = r[f.k] || ''; });
+          box.scrollIntoView({ behavior: 'smooth', block: 'center' }); inputs[cfg.fields[0].k].focus();
+        });
+        var hb = el('button', 'Hapus', 'small danger'); hb.type = 'button';
+        hb.addEventListener('click', function () {
+          if (!hb.classList.contains('sure')) { hb.classList.add('sure'); hb.textContent = 'Yakin hapus?'; setTimeout(function () { hb.classList.remove('sure'); hb.textContent = 'Hapus'; }, 3500); return; }
+          hb.disabled = true;
+          panggil('hapusData', [cfg.sheet, r._row], function (x) { rows = x; isiFilter(); render(); reset(); catat(info, 'Data dihapus.'); if (cfg.ubah) cfg.ubah(); }, info);
+        });
+        bt.appendChild(ub); bt.appendChild(hb); li.appendChild(bt); list.appendChild(li);
+      });
+    }
+    simpan.addEventListener('click', function () {
+      var o = {}; cfg.fields.forEach(function (f) { o[f.k] = inputs[f.k].value; });
+      if (editRow) { var asli = rows.filter(function (r) { return r._row === editRow; })[0]; if (asli && asli.id !== undefined) o.id = asli.id; }
+      simpan.disabled = true; catat(info, 'Menyimpan...');
+      google.script.run
+        .withSuccessHandler(function (x) { simpan.disabled = false; var barusaja = !editRow; rows = x; isiFilter(); render(); reset(); catat(info, barusaja ? 'Data ditambahkan.' : 'Perubahan tersimpan.'); if (cfg.ubah) cfg.ubah(); })
+        .withFailureHandler(function (e) { simpan.disabled = false; catat(info, pesanError(e), true); })
+        .simpanData(cfg.sheet, o, editRow);
+    });
+    batal.addEventListener('click', function () { reset(); catat(info, ''); });
+
+    this.setOpsi = function (k, opsi) {
+      var s = inputs[k]; if (!s) return;
+      var v = s.value; s.textContent = '';
+      opsi.forEach(function (x) { var o = el('option', x[1]); o.value = x[0]; s.appendChild(o); });
+      if (v && opsi.some(function (x) { return x[0] === v; })) s.value = v;
+      cfg.fields.forEach(function (f) { if (f.k === k) f.opsi = opsi; });
+    };
+    this.muat = function () { panggil('daftarData', [cfg.sheet], function (x) { rows = x; isiFilter(); render(); }, info); };
+    reset();
+  }
+
+  function bangunEditor() {
+    var segarkan = function () { muatInit(); };
+    new Editor({
+      sheet: 'CP_TP', root: 'edCptp', judulForm: 'Tambah CP dan TP', ubah: segarkan,
+      fields: [
+        { k: 'fase', label: 'Fase', tipe: 'select', opsi: [['E', 'Fase E'], ['F', 'Fase F']] },
+        { k: 'kelas', label: 'Kelas', tipe: 'select', opsi: [['X', 'Kelas X'], ['XI', 'Kelas XI'], ['XII', 'Kelas XII']] },
+        { k: 'elemen', label: 'Elemen', tipe: 'text' },
+        { k: 'cp', label: 'Capaian pembelajaran (teks resmi)', tipe: 'textarea' },
+        { k: 'tp', label: 'Tujuan pembelajaran', tipe: 'textarea', hint: 'Satu tujuan per baris.' },
+        { k: 'topik', label: 'Topik atau judul modul', tipe: 'text' },
+        { k: 'jp_saran', label: 'Saran alokasi (JP)', tipe: 'number', default: '8' },
+        { k: 'model', label: 'Pola pembelajaran', tipe: 'select', opsi: [['campuran', 'Campuran'], ['teori', 'Teori dan diskusi'], ['demo', 'Demonstrasi'], ['praktik', 'Praktik terbimbing'], ['projek', 'Projek']] }
+      ],
+      judul: function (r) { return 'Fase ' + r.fase + ', Kelas ' + r.kelas + ': ' + r.topik; },
+      sub: function (r) { return r.cp.length > 90 ? r.cp.slice(0, 90) + '...' : r.cp; }
+    }).muat();
+
+    ED.soal = new Editor({
+      sheet: 'BankSoal', root: 'edSoal', judulForm: 'Tambah soal', ubah: perbaruiHitung,
+      saring: { k: 'jenis', label: 'Tampilkan bentuk soal', semua: true, tetap: ['pg', 'uraian', 'praktik', 'projek'],
+                teks: function (k) { return { pg: 'Pilihan ganda', uraian: 'Uraian', praktik: 'Praktik', projek: 'Projek' }[k]; } },
+      fields: [
+        { k: 'tp_id', label: 'Tujuan pembelajaran', tipe: 'select', opsi: [['', '(memuat...)']] },
+        { k: 'jenis', label: 'Bentuk soal', tipe: 'select', opsi: [['pg', 'Pilihan ganda'], ['uraian', 'Uraian'], ['praktik', 'Praktik'], ['projek', 'Projek']] },
+        { k: 'level', label: 'Level kognitif', tipe: 'select', opsi: [['C1', 'C1 Mengingat'], ['C2', 'C2 Memahami'], ['C3', 'C3 Menerapkan'], ['C4', 'C4 Menganalisis'], ['C5', 'C5 Mengevaluasi'], ['C6', 'C6 Mencipta']], default: 'C3' },
+        { k: 'topik', label: 'Topik (opsional)', tipe: 'text' },
+        { k: 'indikator', label: 'Indikator soal (opsional)', tipe: 'text', hint: 'Tampil di kisi-kisi. Jika kosong, dipakai tujuan pembelajaran.' },
+        { k: 'soal', label: 'Soal', tipe: 'textarea' },
+        { k: 'a', label: 'Pilihan A (khusus pilihan ganda)', tipe: 'text' },
+        { k: 'b', label: 'Pilihan B', tipe: 'text' },
+        { k: 'c', label: 'Pilihan C', tipe: 'text' },
+        { k: 'd', label: 'Pilihan D', tipe: 'text' },
+        { k: 'e', label: 'Pilihan E (opsional)', tipe: 'text' },
+        { k: 'kunci', label: 'Kunci jawaban (khusus pilihan ganda)', tipe: 'select', opsi: [['', '-'], ['A', 'A'], ['B', 'B'], ['C', 'C'], ['D', 'D'], ['E', 'E']] },
+        { k: 'pedoman', label: 'Pedoman penskoran atau kunci jawaban', tipe: 'textarea', hint: 'Wajib dilengkapi untuk uraian, praktik, dan projek.' },
+        { k: 'skor', label: 'Skor soal (opsional)', tipe: 'number', default: '' }
+      ],
+      judul: function (r) { var s = r.soal.length > 110 ? r.soal.slice(0, 110) + '...' : r.soal; return r.level + ' | ' + s; },
+      sub: function (r) {
+        var t = DATA && DATA.tps.filter(function (x) { return x.id === r.tp_id; })[0];
+        return { pg: 'Pilihan ganda', uraian: 'Uraian', praktik: 'Praktik', projek: 'Projek' }[r.jenis] + (t ? ' | ' + t.topik : '');
+      }
+    });
+    ED.soal.muat();
+    if (DATA) isiOpsiTP();
+
+    ED.siswa = new Editor({
+      sheet: 'Siswa', root: 'edSiswa', judulForm: 'Tambah siswa', ubah: segarkan,
+      saring: { k: 'kelas', label: 'Kelas', semua: true },
+      fields: [
+        { k: 'nama', label: 'Nama siswa', tipe: 'text' },
+        { k: 'nis', label: 'NIS (opsional)', tipe: 'text' },
+        { k: 'kelas', label: 'Kelas', tipe: 'text' }
+      ],
+      judul: function (r) { return r.nama; },
+      sub: function (r) { return r.kelas + (r.nis ? ' | NIS ' + r.nis : ''); }
+    });
+    ED.siswa.muat();
+
+    new Editor({
+      sheet: 'BankTopik', root: 'edTopik', judulForm: 'Tambah ide topik', ubah: segarkan,
+      fields: [
+        { k: 'topik', label: 'Topik', tipe: 'text' },
+        { k: 'software', label: 'Software yang cocok', tipe: 'text' },
+        { k: 'catatan', label: 'Catatan (opsional)', tipe: 'text' }
+      ],
+      judul: function (r) { return r.topik; },
+      sub: function (r) { return r.software; }
+    }).muat();
+
+    new Editor({
+      sheet: 'ProfilLulusan', root: 'edProfil', judulForm: 'Tambah dimensi', ubah: segarkan,
+      fields: [
+        { k: 'dimensi', label: 'Nama dimensi', tipe: 'text' },
+        { k: 'indikator', label: 'Wujud dalam pembelajaran', tipe: 'textarea' }
+      ],
+      judul: function (r) { return r.dimensi; },
+      sub: function (r) { return r.indikator; }
+    }).muat();
+
+    new Editor({
+      sheet: 'BankKalimat', root: 'edKalimat', judulForm: 'Tambah kalimat',
+      saring: { k: 'kunci', label: 'Bagian kegiatan' },
+      fields: [
+        { k: 'kunci', label: 'Bagian kegiatan', tipe: 'text', datalist: true, hint: 'Contoh: pembuka_1, inti_praktik_2, penutup_1, pemantik, refleksi_siswa. Pilih yang sudah ada agar kalimat masuk ke bagian yang benar.' },
+        { k: 'kalimat', label: 'Kalimat', tipe: 'textarea' }
+      ],
+      judul: function (r) { return r.kalimat; }
+    }).muat();
+  }
+</script>
+</body>
+</html>
